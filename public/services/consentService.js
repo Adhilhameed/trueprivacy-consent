@@ -14,6 +14,70 @@ import {
 import { computeNodeTrace } from './lineageService.js';
 import { triggerMatchingWorkflowsInDraft } from './workflowService.js';
 
+export const NOTICE_LANGUAGES = [
+  { code: 'en', name: 'English', noticeTitle: 'DPDP Section 6 Itemized Privacy Notice', permissionsTitle: 'My Permissions', allowLabel: 'Allow', withdrawLabel: 'Withdraw', requiredLabel: 'Required', allowedLabel: 'Allowed', deniedLabel: 'Not allowed', requestTitle: 'Exercise Data Principal Rights' },
+  { code: 'hi', name: 'हिन्दी (Hindi)', noticeTitle: 'DPDP धारा 6 मदवार गोपनीयता सूचना', permissionsTitle: 'मेरी सहमति और अनुमतियाँ', allowLabel: 'अनुमति दें', withdrawLabel: 'वापस लें', requiredLabel: 'अनिवार्य', allowedLabel: 'अनुमत', deniedLabel: 'अस्वीकृत', requestTitle: 'डेटा अधिकार अनुरोध सबमिट करें' },
+  { code: 'ta', name: 'தமிழ் (Tamil)', noticeTitle: 'DPDP பிரிவு 6 தனியுரிமை அறிவிப்பு', permissionsTitle: 'எனது அனுமதிகள்', allowLabel: 'அனுமதி', withdrawLabel: 'திரும்பப் பெறு', requiredLabel: 'தேவையானது', allowedLabel: 'அனுமதிக்கப்பட்டது', deniedLabel: 'அனுமதியில்லை', requestTitle: 'தரவு உரிமை கோரிக்கை' },
+  { code: 'te', name: 'తెలుగు (Telugu)', noticeTitle: 'DPDP సెక్షన్ 6 గోప్యతా నోటీసు', permissionsTitle: 'నా అనుమతులు', allowLabel: 'అనుమతించు', withdrawLabel: 'ఉపసంహరించు', requiredLabel: 'తప్పనిసరి', allowedLabel: 'అనుమతించబడింది', deniedLabel: 'అనుమతి లేదు', requestTitle: 'డేటా హక్కుల అభ్యర్థన' },
+  { code: 'kn', name: 'ಕನ್ನಡ (Kannada)', noticeTitle: 'DPDP ವಿಭಾಗ 6 ಗೌಪ್ಯತಾ ಸೂಚನೆ', permissionsTitle: 'ನನ್ನ ಅನುಮತಿಗಳು', allowLabel: 'ಅನುಮತಿಸಿ', withdrawLabel: 'ಹಿಂಪಡೆಯಿರಿ', requiredLabel: 'ಅಗತ್ಯವಿದೆ', allowedLabel: 'ಅನುಮತಿಸಲಾಗಿದೆ', deniedLabel: 'ಅನುಮತಿ ಇಲ್ಲ', requestTitle: 'ಡೇಟಾ ಹಕ್ಕುಗಳ ವಿನಂತಿ' },
+  { code: 'mr', name: 'मराठी (Marathi)', noticeTitle: 'DPDP कलम 6 गोपनीयता सूचना', permissionsTitle: 'माझ्या परवानग्या', allowLabel: 'परवानगी द्या', withdrawLabel: 'मागे घ्या', requiredLabel: 'आवश्यक', allowedLabel: 'परवानगी आहे', deniedLabel: 'परवानगी नाही', requestTitle: 'डेटा हक्क विनंती' },
+  { code: 'bn', name: 'বাংলা (Bengali)', noticeTitle: 'DPDP ধারা ৬ গোপনীয়তা বিজ্ঞপ্তি', permissionsTitle: 'আমার অনুমতিসমূহ', allowLabel: 'অনুমতি দিন', withdrawLabel: 'প্রত্যাহার করুন', requiredLabel: 'আবশ্যক', allowedLabel: 'অনুমোদিত', deniedLabel: 'অনুমোদিত নয়', requestTitle: 'ডেটা অধিকার অনুরোধ' },
+];
+
+export function computeArtifactHash(payloadStr) {
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < payloadStr.length; i++) {
+    const c = payloadStr.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ (c + i), 0x85ebca6b) >>> 0;
+  }
+  return `dpdp-sha256sim-${h1.toString(16).padStart(8, '0')}${h2.toString(16).padStart(8, '0')}`;
+}
+
+export function buildConsentArtifact(consentRec, customer, activity) {
+  const lang = NOTICE_LANGUAGES.find((l) => l.code === (consentRec.language || 'en')) || NOTICE_LANGUAGES[0];
+  const core = {
+    artifactId: `ART-${consentRec.id}`,
+    standard: 'India DPDP Act 2023 · Section 6',
+    dataFiduciary: 'TruePrivacy / FinTrust Workspace',
+    dataPrincipal: {
+      id: consentRec.customerId,
+      name: customer?.name || consentRec.customerId,
+      email: customer?.email || null,
+    },
+    itemizedPurpose: {
+      id: consentRec.purposeId,
+      name: activity?.name || consentRec.purposeName || consentRec.purposeId,
+      description: activity?.purpose || '',
+      legalBasis: activity?.legalBasis || 'consent',
+      dataCategories: activity?.dataCategories || [],
+    },
+    notice: {
+      version: `v${consentRec.version || 1}`,
+      languageCode: lang.code,
+      languageName: lang.name,
+      noticeHeading: lang.noticeTitle,
+    },
+    status: consentRec.status,
+    channel: consentRec.channel,
+    timestamp: consentRec.at,
+  };
+  return {
+    ...core,
+    verificationHash: consentRec.artifactHash || computeArtifactHash(JSON.stringify(core)),
+  };
+}
+
+export async function getConsentArtifact(consentId) {
+  const s = await getState();
+  const c = s.consents.find((x) => x.id === consentId);
+  if (!c) throw new Error('Consent record not found');
+  const cust = s.customers.find((x) => x.id === c.customerId);
+  const pa = s.processingActivities.find((x) => x.id === c.purposeId);
+  return buildConsentArtifact(c, cust, pa);
+}
+
 export async function listCustomers() {
   const s = await getState();
   return cloneValue(s.customers);
@@ -85,7 +149,7 @@ export async function checkConsent(customerId, purposeId) {
   });
 }
 
-export async function grantConsent(customerId, purposeId, channel = 'dashboard') {
+export async function grantConsent(customerId, purposeId, channel = 'dashboard', language = 'en') {
   assertRequired(customerId, 'Customer');
   assertRequired(purposeId, 'Purpose / Activity');
 
@@ -99,28 +163,34 @@ export async function grantConsent(customerId, purposeId, channel = 'dashboard')
       (c) => c.customerId === customerId && c.purposeId === purposeId
     );
 
+    const ts = nowIso();
     let record;
     if (existing) {
       existing.status = 'granted';
       existing.version = pa.version;
       existing.channel = channel;
-      existing.at = nowIso();
+      existing.language = language;
+      existing.at = ts;
+      existing.artifactHash = computeArtifactHash(`${existing.id}|${customerId}|${purposeId}|granted|${ts}|${language}`);
       record = existing;
     } else {
+      const cid = uid('cns');
       record = {
-        id: uid('cns'),
+        id: cid,
         customerId,
         purposeId,
         purposeName: pa.name,
         status: 'granted',
         version: pa.version,
         channel,
-        at: nowIso(),
+        language,
+        at: ts,
+        artifactHash: computeArtifactHash(`${cid}|${customerId}|${purposeId}|granted|${ts}|${language}`),
       };
       draft.consents.push(record);
     }
 
-    appendAudit(draft, 'consent.granted', `${cust.name} (${customerId}) / ${pa.name}`);
+    appendAudit(draft, 'consent.granted', `${cust.name} (${customerId}) / ${pa.name} [${language}]`);
     return cloneValue(record);
   });
 }
@@ -152,6 +222,7 @@ export async function withdrawConsent(customerId, purposeId) {
     // 1. Update consent status to withdrawn (records are NOT automatically deleted)
     active.status = 'withdrawn';
     active.at = nowIso();
+    active.artifactHash = computeArtifactHash(`${active.id}|${customerId}|${purposeId}|withdrawn|${active.at}`);
 
     // 2. Find directly associated flows and downstream assets/vendors
     const directFlows = draft.dataFlows.filter((f) => f.processingActivityId === pa.id);

@@ -16,6 +16,9 @@ import {
   createIncident,
   advanceIncident,
   listAuditLog,
+  listDpiaAssessments,
+  createDpiaAssessment,
+  exportCustomerDataBundle,
 } from '../services/governanceService.js';
 import { listCustomers } from '../services/consentService.js';
 import { listAssets } from '../services/inventoryService.js';
@@ -242,6 +245,7 @@ export async function renderRequestsPage() {
                 }
               </td>
               <td style="text-align:right;white-space:nowrap">
+                ${x.type === 'access' ? `<button class="sm" data-dsar-dl="${esc(x.customerId)}">Download JSON</button> ` : ''}
                 ${x.type === 'erasure' && x.status !== 'completed' ? `<button class="sm" data-orch="${esc(x.customerId)}|${esc(x.id)}">Traverse Lineage</button> ` : ''}
                 ${x.status !== 'completed' ? `<button class="sm" data-adv="${esc(x.id)}">${nextLabel[x.status]}</button>` : ''}
               </td>
@@ -269,6 +273,25 @@ export function bindRequestsHandlers(rerender) {
     }
   });
   document.getElementById('view').onclick = async (e) => {
+    const dlBtn = e.target.closest('[data-dsar-dl]');
+    if (dlBtn) {
+      try {
+        const bundle = await exportCustomerDataBundle(dlBtn.dataset.dsarDl);
+        const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `dsar-portability-${dlBtn.dataset.dsarDl}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Downloaded portable DSAR JSON package');
+      } catch (err) {
+        showToast(err.message);
+      }
+      return;
+    }
     const orchBtn = e.target.closest('[data-orch]');
     if (orchBtn) {
       const [cid, rid] = orchBtn.dataset.orch.split('|');
@@ -346,16 +369,63 @@ export function bindVendorsHandlers(rerender) {
 }
 
 export async function renderAssessmentsPage() {
-  const vendors = await listVendors();
+  const [vendors, dpias, assets] = await Promise.all([listVendors(), listDpiaAssessments(), listAssets()]);
   return `
-    <h2>Vendor Assessments</h2>
-    <p class="sub">Track vendor privacy & security assessments and expiry dates.</p>
+    <h2>Privacy &amp; Vendor Assessments (DPIA)</h2>
+    <p class="sub">Run structured DPIA questionnaires that feed into Data Map inherent risk, and track vendor privacy reviews.</p>
+
+    <div class="card" style="margin-bottom:14px">
+      <h3>New DPIA Assessment Questionnaire</h3>
+      <div class="form">
+        <input id="dpia-title" placeholder="Assessment title (e.g. Credit Bureau Cross-Check DPIA)" style="min-width:250px">
+        <select id="dpia-asset">
+          ${assets.length ? assets.map((a) => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('') : '<option value="">General Workspace</option>'}
+        </select>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-bottom:10px;font-size:12.5px">
+        <label><input type="checkbox" id="dpia-sens" checked> Processes Sensitive PII (PAN, Aadhaar, Financial)?</label>
+        <label><input type="checkbox" id="dpia-ext" checked> External 3rd-Party Vendor transfer?</label>
+        <label><input type="checkbox" id="dpia-xb"> Cross-border / Multi-region transfer?</label>
+        <label><input type="checkbox" id="dpia-auto"> Automated scoring / profiling decision?</label>
+        <label><input type="checkbox" id="dpia-ctrl" checked> Encryption &amp; access controls verified?</label>
+      </div>
+      <button class="pri" id="dpia-create-btn">Run Risk Scoring &amp; Save DPIA</button>
+    </div>
+
+    <div class="card" style="margin-bottom:14px;overflow-x:auto">
+      <h3>DPIA Assessments (${dpias.length})</h3>
+      <table>
+        <tr><th>Assessment</th><th>System</th><th>Score</th><th>Inherent Risk</th><th>Recommendation</th><th>Status</th></tr>
+        ${
+          dpias.length
+            ? dpias
+                .map(
+                  (d) => `
+                  <tr>
+                    <td><b>${esc(d.name)}</b></td>
+                    <td>${esc(d.assetName)}</td>
+                    <td>${d.score}/100</td>
+                    <td>${pill(d.risk === 'Critical risk' || d.risk === 'High' ? 'bad' : d.risk === 'Medium' ? 'warn' : 'ok', d.risk)}</td>
+                    <td class="mute">${esc(d.recommendation)}</td>
+                    <td>${pill(d.status === 'Approved' ? 'ok' : 'warn', d.status)}</td>
+                  </tr>
+                `
+                )
+                .join('')
+            : '<tr><td colspan="6" class="empty">No DPIA assessments created yet. Complete the questionnaire above.</td></tr>'
+        }
+      </table>
+    </div>
+
     <div class="card" style="overflow-x:auto">
+      <h3>Vendor Privacy Reviews (${vendors.length})</h3>
       <table>
         <tr><th>Vendor</th><th>Score</th><th>Expiry</th><th>Record New Review</th></tr>
-        ${vendors
-          .map(
-            (v) => `
+        ${
+          vendors.length
+            ? vendors
+                .map(
+                  (v) => `
             <tr>
               <td><b>${esc(v.name)}</b></td>
               <td>${v.assessment?.score ?? 0}/100</td>
@@ -366,14 +436,33 @@ export async function renderAssessmentsPage() {
               </td>
             </tr>
           `
-          )
-          .join('')}
+                )
+                .join('')
+            : '<tr><td colspan="4" class="empty">No vendors in workspace.</td></tr>'
+        }
       </table>
     </div>
   `;
 }
 
 export function bindAssessmentsHandlers(rerender) {
+  document.getElementById('dpia-create-btn')?.addEventListener('click', async () => {
+    try {
+      const res = await createDpiaAssessment({
+        title: document.getElementById('dpia-title').value,
+        assetId: document.getElementById('dpia-asset').value,
+        processesSensitive: document.getElementById('dpia-sens').checked,
+        externalVendor: document.getElementById('dpia-ext').checked,
+        crossBorder: document.getElementById('dpia-xb').checked,
+        automatedDecision: document.getElementById('dpia-auto').checked,
+        controlsVerified: document.getElementById('dpia-ctrl').checked,
+      });
+      showToast(`DPIA scored ${res.score}/100 (${res.risk})`);
+      rerender();
+    } catch (err) {
+      showToast(err.message);
+    }
+  });
   document.getElementById('view').onclick = async (e) => {
     const btn = e.target.closest('[data-assess]');
     if (btn) {

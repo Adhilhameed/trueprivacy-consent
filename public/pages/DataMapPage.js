@@ -32,7 +32,8 @@ import { listProcessingActivities, createProcessingActivity, LEGAL_BASES } from 
 import { getRetentionOverview } from '../services/retentionService.js';
 import { listWorkflows, listWorkflowExecutions } from '../services/workflowService.js';
 import { listTransferEvents } from '../services/transferService.js';
-import { getState, updateState, uid, appendAudit } from '../services/store.js';
+import { createDpiaAssessment } from '../services/governanceService.js';
+import { getState } from '../services/store.js';
 import {
   getClassificationOverview,
   computeSystemGovernance,
@@ -220,7 +221,7 @@ function renderModalForm({ assets, activities, categories }) {
     return `
       <div class="card" style="margin-bottom:14px;border-color:#6d28d9">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <h3 style="margin:0">Create Privacy Impact Assessment (DPIA)</h3>
+          <h3 style="margin:0">Structured DPIA / Privacy Assessment Questionnaire</h3>
           <button class="sm" data-dm-closeform="1">Close</button>
         </div>
         <div class="form">
@@ -228,13 +229,15 @@ function renderModalForm({ assets, activities, categories }) {
           <select id="dm-as-asset">
             ${assets.map((a) => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('')}
           </select>
-          <select id="dm-as-risk">
-            <option value="High">High</option>
-            <option value="Medium">Medium</option>
-            <option value="Low">Low</option>
-          </select>
-          <button class="pri" id="dm-create-assess">Create Assessment</button>
         </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-bottom:10px;font-size:12.5px">
+          <label><input type="checkbox" id="dm-as-sens" checked> Processes Sensitive PII (PAN, Aadhaar, Financial)?</label>
+          <label><input type="checkbox" id="dm-as-ext" checked> Shares data with External 3rd-Party Vendors?</label>
+          <label><input type="checkbox" id="dm-as-xb"> Cross-border / Multi-region transfer?</label>
+          <label><input type="checkbox" id="dm-as-auto"> Automated scoring / profiling decision?</label>
+          <label><input type="checkbox" id="dm-as-ctrl" checked> Encryption &amp; access controls verified?</label>
+        </div>
+        <button class="pri" id="dm-create-assess">Calculate Risk &amp; Save Assessment</button>
       </div>
     `;
   }
@@ -575,8 +578,9 @@ export async function renderDataMapPage() {
                         }
 
                         <div class="rw"><span class="mute" style="flex:1">Owner</span><span>${gov.hasOwner ? esc(asset.owner) : 'No owner'}</span></div>
+                        <div class="rw"><span class="mute" style="flex:1">Residency</span><span>${asset.residency ? pill('blue', asset.residency) : pill('warn', 'No residency')}</span></div>
                         <div class="rw"><span class="mute" style="flex:1">Data sensitivity</span>${sensitivityPill(gov.sensitivity)}</div>
-                        <div class="rw"><span class="mute" style="flex:1">Inherent risk</span>${riskPill(gov.risk)}</div>
+                        <div class="rw"><span class="mute" style="flex:1">Inherent risk</span>${riskPill(asset.assessmentRisk || gov.risk)}</div>
 
                         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
                           <span class="cap-chip">Rights orchestration</span>
@@ -839,6 +843,7 @@ export async function renderDataMapPage() {
     <div class="card" style="margin-bottom:14px;padding:10px 14px">
       <div class="form" style="margin:0">
         <button class="sm ${dataMapUiState.flowView === 'graph' ? 'pri' : ''}" data-dm-fview="graph">Graph</button>
+        <button class="sm ${dataMapUiState.flowView === 'geography' ? 'pri' : ''}" data-dm-fview="geography">Geography</button>
         <button class="sm ${dataMapUiState.flowView === 'list' ? 'pri' : ''}" data-dm-fview="list">Table</button>
         <button class="sm ${dataMapUiState.lineageViewMode === 'four_col' ? 'pri' : ''}" data-dm-lmode="four_col">4-Column</button>
         <button class="sm ${dataMapUiState.lineageViewMode === 'system_only' ? 'pri' : ''}" data-dm-lmode="system_only">Systems Pipeline</button>
@@ -865,7 +870,55 @@ export async function renderDataMapPage() {
     <div class="lgwrap">
       <div class="card" style="overflow-x:auto">
         ${
-          dataMapUiState.flowView === 'list'
+          dataMapUiState.flowView === 'geography'
+            ? (() => {
+                const groups = new Map();
+                assets.forEach((a) => {
+                  const reg = a.residency || 'No residency assigned';
+                  if (!groups.has(reg)) groups.set(reg, []);
+                  groups.get(reg).push(a);
+                });
+                const crossBorder = graphData.rawFlows.filter((f) => {
+                  const sR = assets.find((a) => a.id === f.sourceSystemId)?.residency || 'No residency';
+                  const dR = assets.find((a) => a.id === f.destinationSystemId)?.residency || 'No residency';
+                  return sR !== dR;
+                });
+                return `
+                  <h3 style="margin:0 0 6px">Geography &amp; Cross-Border Data Residency</h3>
+                  <p class="mute" style="margin:0 0 10px">${crossBorder.length} cross-border or cross-region flow(s) detected across ${groups.size} residency zone(s).</p>
+                  <div class="sys-grid" style="margin-bottom:14px">
+                    ${[...groups.entries()]
+                      .map(
+                        ([reg, list]) => `
+                        <div class="card" style="background:var(--bg)">
+                          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                            <b>${esc(reg)}</b>
+                            ${reg.includes('No residency') ? pill('warn', list.length + ' system(s)') : pill('blue', list.length + ' system(s)')}
+                          </div>
+                          ${list.map((a) => `<div class="rw" style="font-size:12.5px"><span style="flex:1">${esc(a.name)}</span>${pill(a.classification === 'External' ? 'bad' : '', a.classification)}</div>`).join('')}
+                        </div>
+                      `
+                      )
+                      .join('')}
+                  </div>
+                  <h3 style="margin:0 0 6px">Cross-Border / Cross-Region Flows (${crossBorder.length})</h3>
+                  <table>
+                    <tr><th>Flow</th><th>Source Region</th><th>Destination Region</th><th>Transfer Method</th><th>Safeguard / Legal Basis</th></tr>
+                    ${
+                      crossBorder.length
+                        ? crossBorder
+                            .map((f) => {
+                              const srcA = assets.find((a) => a.id === f.sourceSystemId);
+                              const dstA = assets.find((a) => a.id === f.destinationSystemId);
+                              return `<tr data-lgedge="${esc(f.id)}" style="cursor:pointer"><td><b>${esc(srcA?.name || f.sourceSystemId)} → ${esc(dstA?.name || f.destinationSystemId)}</b></td><td>${pill('blue', srcA?.residency || 'No residency')}</td><td>${pill(dstA?.residency ? 'warn' : 'bad', dstA?.residency || 'No residency')}</td><td class="mute">${esc(f.transferMethod)}</td><td>${esc(formatBasis(f.legalBasis))}</td></tr>`;
+                            })
+                            .join('')
+                        : '<tr><td colspan="5" class="empty">No cross-border flows detected.</td></tr>'
+                    }
+                  </table>
+                `;
+              })()
+            : dataMapUiState.flowView === 'list'
             ? `<table>
                 <tr><th>Source</th><th>Destination</th><th>Activity</th><th>Legal Basis</th><th>Fields</th><th>Status</th></tr>
                 ${
@@ -1069,17 +1122,17 @@ export function bindDataMapHandlers(rerender) {
 
   document.getElementById('dm-create-assess')?.addEventListener('click', async () => {
     try {
-      const name = document.getElementById('dm-as-name').value.trim();
-      if (!name) throw new Error('Assessment title is required');
-      const assetId = document.getElementById('dm-as-asset').value;
-      const risk = document.getElementById('dm-as-risk').value;
-      await updateState((draft) => {
-        if (!Array.isArray(draft.assessments)) draft.assessments = [];
-        draft.assessments.unshift({ id: uid('dpia'), name, assetId, risk, status: 'Open', createdAt: new Date().toISOString() });
-        appendAudit(draft, 'assessment.created', `${name} (${risk})`);
+      const assess = await createDpiaAssessment({
+        title: document.getElementById('dm-as-name').value,
+        assetId: document.getElementById('dm-as-asset').value,
+        processesSensitive: document.getElementById('dm-as-sens').checked,
+        externalVendor: document.getElementById('dm-as-ext').checked,
+        crossBorder: document.getElementById('dm-as-xb').checked,
+        automatedDecision: document.getElementById('dm-as-auto').checked,
+        controlsVerified: document.getElementById('dm-as-ctrl').checked,
       });
       dataMapUiState.modalForm = null;
-      showToast('Assessment created');
+      showToast(`DPIA saved: ${assess.risk} (${assess.score}/100)`);
       rerender();
     } catch (err) {
       showToast(err.message);

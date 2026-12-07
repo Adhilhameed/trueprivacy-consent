@@ -8,6 +8,8 @@ import {
   listProcessingActivities,
   createProcessingActivity,
   updateProcessingActivity,
+  exportRopaCsv,
+  exportRopaJson,
   LEGAL_BASES,
 } from '../services/ropaService.js';
 import { listAssets, syncFromDiscovery } from '../services/inventoryService.js';
@@ -25,8 +27,10 @@ export async function renderRopaPage() {
         <h2>RoPA · Processing Activities</h2>
         <p class="sub">Record of Processing Activities synchronized with Data Inventory and Data Lineage. Manual purposes and legal bases are preserved during discovery sync.</p>
       </div>
-      <div style="display:flex;gap:8px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button id="ropa-sync-btn">Sync from discovery</button>
+        <button id="ropa-exp-csv">Export RoPA CSV</button>
+        <button id="ropa-exp-json">Export RoPA JSON</button>
         <button onclick="location.hash='lineage'">View in Lineage</button>
       </div>
     </div>
@@ -93,6 +97,30 @@ export async function renderRopaPage() {
 }
 
 export function bindRopaHandlers(rerender) {
+  const downloadFile = (name, content, type) => {
+    const blob = new Blob([content], { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  document.getElementById('ropa-exp-csv')?.addEventListener('click', async () => {
+    const csv = await exportRopaCsv();
+    downloadFile('trueprivacy-ropa-report.csv', csv, 'text/csv;charset=utf-8;');
+    showToast('Exported Article 30 / DPDP RoPA CSV');
+  });
+
+  document.getElementById('ropa-exp-json')?.addEventListener('click', async () => {
+    const json = await exportRopaJson();
+    downloadFile('trueprivacy-ropa-report.json', json, 'application/json');
+    showToast('Exported Article 30 / DPDP RoPA JSON');
+  });
+
   document.getElementById('ropa-sync-btn')?.addEventListener('click', async () => {
     try {
       const res = await syncFromDiscovery();

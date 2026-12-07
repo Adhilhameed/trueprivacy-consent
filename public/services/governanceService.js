@@ -14,6 +14,7 @@ import {
   cloneValue,
 } from './store.js';
 import { triggerMatchingWorkflowsInDraft } from './workflowService.js';
+import { buildConsentArtifact } from './consentService.js';
 
 const DAY = 864e5;
 const HR = 36e5;
@@ -417,6 +418,7 @@ export async function getPortalData(customerId) {
   const permissions = s.processingActivities.map((pa) => {
     const mine = s.consents.filter((x) => x.customerId === c.id && x.purposeId === pa.id);
     const active = mine.find((x) => x.status === 'granted');
+    const latest = mine[mine.length - 1] || null;
     const status =
       pa.legalBasis !== 'consent'
         ? 'required'
@@ -429,10 +431,13 @@ export async function getPortalData(customerId) {
     return {
       purposeId: pa.id,
       name: pa.name,
+      purpose: pa.purpose,
       legalBasis: pa.legalBasis,
       version: pa.version,
       status,
       systems: sysNames,
+      consentId: latest?.id || null,
+      artifact: latest ? buildConsentArtifact(latest, c, pa) : null,
     };
   });
 
@@ -440,5 +445,107 @@ export async function getPortalData(customerId) {
     customer: cloneValue(c),
     permissions,
     requests: cloneValue(s.requests.filter((r) => r.customerId === c.id)),
+  };
+}
+
+export async function listDpiaAssessments() {
+  const s = await getState();
+  return cloneValue(s.assessments || []);
+}
+
+export async function createDpiaAssessment({
+  title,
+  assetId,
+  processesSensitive = false,
+  externalVendor = false,
+  crossBorder = false,
+  automatedDecision = false,
+  controlsVerified = false,
+}) {
+  assertRequired(title, 'Assessment title');
+  return updateState((draft) => {
+    const asset = draft.assets.find((a) => a.id === assetId) || null;
+    let score = 15;
+    if (processesSensitive) score += 30;
+    if (externalVendor) score += 25;
+    if (crossBorder) score += 20;
+    if (automatedDecision) score += 15;
+    if (controlsVerified) score = Math.max(10, score - 15);
+    score = Math.min(100, score);
+
+    const inherentRisk =
+      score >= 75 ? 'Critical risk' : score >= 55 ? 'High' : score >= 35 ? 'Medium' : 'Low';
+    const recommendation =
+      score >= 55
+        ? 'DPO sign-off & encryption safeguards required before transfer'
+        : 'Standard monitoring & periodic retention check';
+
+    const assessment = {
+      id: uid('dpia'),
+      name: title.trim(),
+      assetId: asset ? asset.id : null,
+      assetName: asset ? asset.name : 'General Workspace',
+      responses: {
+        processesSensitive: Boolean(processesSensitive),
+        externalVendor: Boolean(externalVendor),
+        crossBorder: Boolean(crossBorder),
+        automatedDecision: Boolean(automatedDecision),
+        controlsVerified: Boolean(controlsVerified),
+      },
+      score,
+      risk: inherentRisk,
+      recommendation,
+      status: score >= 55 ? 'DPO Review Required' : 'Approved',
+      createdAt: nowIso(),
+    };
+
+    if (!Array.isArray(draft.assessments)) draft.assessments = [];
+    draft.assessments.unshift(assessment);
+    if (asset) {
+      asset.assessmentRisk = inherentRisk;
+    }
+
+    appendAudit(draft, 'dpia.created', `${assessment.name} -> ${inherentRisk} (${score}/100)`);
+    return cloneValue(assessment);
+  });
+}
+
+export async function exportCustomerDataBundle(customerId) {
+  const s = await getState();
+  const c = s.customers.find((x) => x.id === customerId);
+  if (!c) throw new Error('Customer not found');
+
+  const consents = s.consents
+    .filter((x) => x.customerId === c.id)
+    .map((rec) => {
+      const pa = s.processingActivities.find((p) => p.id === rec.purposeId);
+      return {
+        ...rec,
+        dpdpArtifact: buildConsentArtifact(rec, c, pa),
+      };
+    });
+
+  const events = (s.transferEvents || []).filter((e) => e.customerId === c.id);
+  const requests = s.requests.filter((r) => r.customerId === c.id);
+  const systems = s.assets.filter(
+    (a) =>
+      events.some((e) => e.sourceSystemId === a.id || e.destinationSystemId === a.id) ||
+      s.retentionRecords.some((r) => r.customerId === c.id && r.assetId === a.id)
+  );
+
+  return {
+    exportedAt: nowIso(),
+    standard: 'DPDP Right to Access & Data Portability Package',
+    dataPrincipal: cloneValue(c),
+    consents,
+    systemsHoldingData: systems.map((a) => ({
+      id: a.id,
+      name: a.name,
+      residency: a.residency || 'Unspecified',
+      categories: a.dataCategories,
+      fields: a.fields,
+    })),
+    transferHistory: cloneValue(events),
+    privacyRequests: cloneValue(requests),
   };
 }

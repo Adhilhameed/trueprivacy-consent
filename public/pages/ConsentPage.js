@@ -12,12 +12,14 @@ import {
   withdrawConsent,
   retryWithdrawalTask,
   getConsentPurposeSummary,
+  getConsentArtifact,
 } from '../services/consentService.js';
 import { listProcessingActivities, createProcessingActivity } from '../services/ropaService.js';
 import { listAssets } from '../services/inventoryService.js';
 import { getLineageDashboardData } from '../services/lineageService.js';
 
 let lastCheckJson = '{\n  "customerId": "C100",\n  "purposeId": "pa_marketing"\n}';
+let selectedArtifact = null;
 
 export async function renderConsentRecordsPage() {
   const [consents, customers, activities, summary] = await Promise.all([
@@ -52,26 +54,76 @@ export async function renderConsentRecordsPage() {
 
     <div class="card" style="overflow-x:auto">
       <table>
-        <tr><th>Customer</th><th>Processing Activity / Purpose</th><th>Notice</th><th>Channel</th><th>When</th><th>Status</th></tr>
-        ${consents
-          .slice()
-          .reverse()
-          .map(
-            (c) => `
+        <tr><th>Customer</th><th>Processing Activity / Purpose</th><th>Notice &amp; Language</th><th>Channel</th><th>When</th><th>Status</th><th>Artifact</th></tr>
+        ${
+          consents.length
+            ? consents
+                .slice()
+                .reverse()
+                .map(
+                  (c) => `
             <tr>
               <td>${esc(custName(c.customerId))} <span class="mute">(${esc(c.customerId)})</span></td>
               <td>${esc(actName(c.purposeId))}</td>
-              <td>v${c.version}</td>
+              <td>v${c.version} · ${pill('', c.language || 'en')}</td>
               <td>${esc(c.channel)}</td>
               <td class="mute">${ago(c.at)}</td>
               <td>${pill(c.status === 'granted' ? 'ok' : 'bad', c.status)}</td>
+              <td><button class="sm" data-cns-art="${esc(c.id)}">View Artifact</button></td>
             </tr>
           `
-          )
-          .join('')}
+                )
+                .join('')
+            : '<tr><td colspan="7" class="empty">No consent records yet.</td></tr>'
+        }
       </table>
     </div>
+    ${
+      selectedArtifact
+        ? `<div class="card" style="margin-top:12px;border-color:#6d28d9">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <h3 style="margin:0">Verifiable DPDP Consent Artifact · ${esc(selectedArtifact.artifactId)}</h3>
+              <div style="display:flex;gap:8px">
+                <button class="sm pri" id="cns-dl-art">Download JSON</button>
+                <button class="sm" id="cns-close-art">Close</button>
+              </div>
+            </div>
+            <pre>${esc(JSON.stringify(selectedArtifact, null, 2))}</pre>
+          </div>`
+        : ''
+    }
   `;
+}
+
+export function bindConsentRecordsHandlers(rerender) {
+  document.getElementById('cns-close-art')?.addEventListener('click', () => {
+    selectedArtifact = null;
+    rerender();
+  });
+  document.getElementById('cns-dl-art')?.addEventListener('click', () => {
+    if (!selectedArtifact) return;
+    const blob = new Blob([JSON.stringify(selectedArtifact, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${selectedArtifact.artifactId}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast('Downloaded DPDP Consent Artifact');
+  });
+  document.getElementById('view').onclick = async (e) => {
+    const btn = e.target.closest('[data-cns-art]');
+    if (btn) {
+      try {
+        selectedArtifact = await getConsentArtifact(btn.dataset.cnsArt);
+        rerender();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+  };
 }
 
 export async function renderPurposesPage() {

@@ -166,3 +166,59 @@ export function upsertActivityFromDiscovery(draft, item) {
   draft.processingActivities.push(created);
   return { action: 'created', activity: created, preservedManual: false };
 }
+
+export async function exportRopaCsv() {
+  const s = await getState();
+  const assetName = (id) => s.assets.find((a) => a.id === id)?.name || id;
+  const q = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+
+  const headers = [
+    'activity_id',
+    'activity_name',
+    'purpose',
+    'legal_basis',
+    'status',
+    'data_categories',
+    'systems',
+    'retention_days',
+    'consent_required',
+    'owner',
+    'source',
+    'updated_at',
+  ];
+
+  const rows = s.processingActivities.map((pa) => [
+    pa.id,
+    pa.name,
+    pa.purpose,
+    pa.legalBasis,
+    pa.status,
+    (pa.dataCategories || []).join('; '),
+    (pa.assetIds || []).map(assetName).join('; '),
+    pa.retentionDays,
+    pa.consentRequired ? 'yes' : 'no',
+    pa.owner,
+    pa.source,
+    pa.updatedAt,
+  ]);
+
+  return [headers, ...rows].map((r) => r.map(q).join(',')).join('\n');
+}
+
+export async function exportRopaJson() {
+  const s = await getState();
+  const assetName = (id) => s.assets.find((a) => a.id === id)?.name || id;
+  return JSON.stringify(
+    {
+      reportTitle: 'Article 30 / DPDP Record of Processing Activities (RoPA)',
+      generatedAt: nowIso(),
+      totalActivities: s.processingActivities.length,
+      activities: s.processingActivities.map((pa) => ({
+        ...pa,
+        systemNames: (pa.assetIds || []).map(assetName),
+      })),
+    },
+    null,
+    2
+  );
+}

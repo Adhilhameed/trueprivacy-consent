@@ -12,6 +12,7 @@ import { renderRopaPage, bindRopaHandlers } from './pages/RopaPage.js';
 import { renderIntegrationsPage, bindIntegrationsHandlers } from './pages/IntegrationsPage.js';
 import {
   renderConsentRecordsPage,
+  bindConsentRecordsHandlers,
   renderPurposesPage,
   bindPurposesHandlers,
   renderConsentCheckPage,
@@ -82,7 +83,7 @@ const ROUTES = {
   simulator: { render: renderJourneySimulatorPage, bind: bindJourneySimulatorHandlers },
   lending: { render: renderDigitalLendingPage, bind: bindDigitalLendingHandlers },
   requests: { render: renderRequestsPage, bind: bindRequestsHandlers },
-  records: { render: renderConsentRecordsPage },
+  records: { render: renderConsentRecordsPage, bind: bindConsentRecordsHandlers },
   purposes: { render: renderPurposesPage, bind: bindPurposesHandlers },
   check: { render: renderConsentCheckPage, bind: bindConsentCheckHandlers },
   withdrawals: { render: renderWithdrawalsPage, bind: bindWithdrawalsHandlers },
