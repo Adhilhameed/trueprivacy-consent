@@ -1,0 +1,63 @@
+{
+  "workflows": [
+    {
+      "id": "wf_consent_withdraw",
+      "name": "Consent Withdrawal Downstream Cascade",
+      "description": "Identifies downstream systems and external vendors when consent is withdrawn, notifies admin, and triggers simulated opt-out APIs without auto-deleting statutory records.",
+      "trigger": "Consent withdrawn",
+      "enabled": true,
+      "steps": [
+        { "id": "st_1", "action": "Identify downstream systems", "condition": "always", "label": "Trace downstream systems & vendors for withdrawn purpose" },
+        { "id": "st_2", "action": "Update processing activity", "condition": "always", "label": "Flag affected processing activity & flows for consent stop" },
+        { "id": "st_3", "action": "Simulate external API call", "condition": "if_external_vendor", "label": "Send simulated stop-processing webhook to connected vendors (e.g. SMS Provider)" },
+        { "id": "st_4", "action": "Notify administrator", "condition": "always", "label": "Alert Privacy Ops / DPO of affected relationships" },
+        { "id": "st_5", "action": "Update workflow status", "condition": "always", "label": "Record audit evidence (no automatic record deletion)" }
+      ],
+      "createdAt": "2026-11-20T10:00:00.000Z"
+    },
+    {
+      "id": "wf_retention_expiry",
+      "name": "Retention Expiry & Legal Hold Gate",
+      "description": "Evaluates expired records against legal holds and downstream retention rules before simulating deletion.",
+      "trigger": "Retention expired",
+      "enabled": true,
+      "steps": [
+        { "id": "st_1", "action": "Identify downstream systems", "condition": "always", "label": "Find downstream replicas in LOS, Core Banking, and S3" },
+        { "id": "st_2", "action": "Request approval", "condition": "if_high_risk", "label": "Require privacy officer approval for high-risk or overlapping contract data" },
+        { "id": "st_3", "action": "Create deletion task", "condition": "if_no_legal_hold", "label": "Queue simulated deletion task if no legal hold exists" },
+        { "id": "st_4", "action": "Verify deletion", "condition": "if_no_legal_hold", "label": "Verify simulated removal & log audit evidence" },
+        { "id": "st_5", "action": "Update workflow status", "condition": "always", "label": "Finalize retention evaluation status" }
+      ],
+      "createdAt": "2026-11-22T11:30:00.000Z"
+    },
+    {
+      "id": "wf_discovery_sync",
+      "name": "Discovery Sync to RoPA Draft Review",
+      "description": "Creates RoPA draft review alerts whenever discovery identifies unmapped PII fields such as PAN or Aadhaar in AWS S3.",
+      "trigger": "Discovery completed",
+      "enabled": true,
+      "steps": [
+        { "id": "st_1", "action": "Update processing activity", "condition": "always", "label": "Create or refresh RoPA draft activity from discovered fields" },
+        { "id": "st_2", "action": "Notify administrator", "condition": "if_unverified", "label": "Notify Data Governance Lead to assign legal basis" },
+        { "id": "st_3", "action": "Update workflow status", "condition": "always", "label": "Mark discovery sync governance check complete" }
+      ],
+      "createdAt": "2026-11-25T09:00:00.000Z"
+    },
+    {
+      "id": "wf_dsar_erasure",
+      "name": "Data Subject Deletion Request Orchestrator",
+      "description": "Handles customer erasure requests across internal stores and external vendors with legal hold protection.",
+      "trigger": "Data subject deletion request",
+      "enabled": true,
+      "steps": [
+        { "id": "st_1", "action": "Identify downstream systems", "condition": "always", "label": "Map customer records across all lineage nodes" },
+        { "id": "st_2", "action": "Create deletion task", "condition": "if_no_legal_hold", "label": "Create simulated erasure tasks for eligible systems" },
+        { "id": "st_3", "action": "Simulate external API call", "condition": "if_external_vendor", "label": "Dispatch simulated erasure call to external vendors" },
+        { "id": "st_4", "action": "Verify deletion", "condition": "if_no_legal_hold", "label": "Confirm deletion simulation completion" },
+        { "id": "st_5", "action": "Update workflow status", "condition": "always", "label": "Complete DSAR erasure workflow log" }
+      ],
+      "createdAt": "2026-11-26T14:15:00.000Z"
+    }
+  ],
+  "executions": []
+}

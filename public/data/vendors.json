@@ -1,0 +1,110 @@
+[
+  {
+    "id": "ven_kyc",
+    "name": "KYC Verification Provider",
+    "assetId": "asset_kyc_provider",
+    "purposeIds": ["pa_kyc"],
+    "dataShared": ["full_name", "PAN", "Aadhaar", "date_of_birth", "address"],
+    "connected": true,
+    "assessment": {
+      "score": 88,
+      "expiresAt": "2027-08-10T00:00:00.000Z"
+    }
+  },
+  {
+    "id": "ven_credit_bureau",
+    "name": "Credit Bureau",
+    "assetId": "asset_credit_bureau",
+    "purposeIds": ["pa_credit"],
+    "dataShared": ["full_name", "PAN", "date_of_birth", "income", "loan_amount"],
+    "connected": true,
+    "assessment": {
+      "score": 68,
+      "expiresAt": "2027-06-15T00:00:00.000Z"
+    }
+  },
+  {
+    "id": "ven_bank_verify",
+    "name": "Bank Account Verification Provider",
+    "assetId": "asset_bank_verify",
+    "purposeIds": ["pa_bank_verify"],
+    "dataShared": ["customer_id", "full_name", "account_no", "ifsc"],
+    "connected": true,
+    "assessment": {
+      "score": 82,
+      "expiresAt": "2027-05-01T00:00:00.000Z"
+    }
+  },
+  {
+    "id": "ven_payment",
+    "name": "Payment Gateway",
+    "assetId": "asset_payment_gw",
+    "purposeIds": ["pa_payment"],
+    "dataShared": ["customer_id", "application_id", "account_no", "payment_token"],
+    "connected": true,
+    "assessment": {
+      "score": 93,
+      "expiresAt": "2027-10-01T00:00:00.000Z"
+    }
+  },
+  {
+    "id": "ven_sms",
+    "name": "SMS & OTP Gateway",
+    "assetId": "asset_sms_provider",
+    "purposeIds": ["pa_transactional_sms", "pa_marketing"],
+    "dataShared": ["customer_id", "full_name", "phone", "date_of_birth"],
+    "connected": true,
+    "assessment": {
+      "score": 74,
+      "expiresAt": "2026-12-20T00:00:00.000Z"
+    }
+  },
+  {
+    "id": "ven_email",
+    "name": "Email Notification Provider",
+    "assetId": "asset_email_provider",
+    "purposeIds": ["pa_email"],
+    "dataShared": ["customer_id", "full_name", "email"],
+    "connected": true,
+    "assessment": {
+      "score": 86,
+      "expiresAt": "2027-04-15T00:00:00.000Z"
+    }
+  },
+  {
+    "id": "ven_analytics",
+    "name": "Analytics Platform",
+    "assetId": "asset_analytics",
+    "purposeIds": ["pa_analytics"],
+    "dataShared": ["customer_id", "application_id", "device_id", "funnel_step"],
+    "connected": true,
+    "assessment": {
+      "score": 79,
+      "expiresAt": "2027-03-01T00:00:00.000Z"
+    }
+  },
+  {
+    "id": "ven_collections",
+    "name": "Collections Agency",
+    "assetId": "asset_collections",
+    "purposeIds": ["pa_collections"],
+    "dataShared": ["customer_id", "full_name", "phone", "address", "overdue_amount"],
+    "connected": false,
+    "assessment": {
+      "score": 48,
+      "expiresAt": "2026-11-10T00:00:00.000Z"
+    }
+  },
+  {
+    "id": "ven_crm_cloud",
+    "name": "CRM Platform",
+    "assetId": "asset_crm",
+    "purposeIds": ["pa_marketing", "pa_loan", "pa_email"],
+    "dataShared": ["customer_id", "full_name", "email", "phone", "marketing_opt_in"],
+    "connected": true,
+    "assessment": {
+      "score": 91,
+      "expiresAt": "2027-09-01T00:00:00.000Z"
+    }
+  }
+]

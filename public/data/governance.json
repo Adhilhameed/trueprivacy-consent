@@ -1,0 +1,208 @@
+{
+  "requests": [
+    {
+      "id": "DSR-5001",
+      "customerId": "CUST-1001",
+      "type": "erasure",
+      "channel": "Privacy Portal",
+      "note": "Arun Kumar requested erasure of personal loan application & marketing data.",
+      "status": "in_progress",
+      "createdAt": "2026-12-07T10:40:00.000Z",
+      "dueAt": "2027-01-06T10:40:00.000Z",
+      "timeline": [
+        { "step": "received", "at": "2026-12-07T10:40:00.000Z" },
+        { "step": "verified", "at": "2026-12-07T10:42:00.000Z" },
+        { "step": "in_progress", "at": "2026-12-07T10:45:00.000Z" }
+      ],
+      "systemResults": [
+        { "systemId": "asset_crm", "systemName": "CRM Platform", "action": "Delete marketing profile", "status": "Completed" },
+        { "systemId": "asset_sms_provider", "systemName": "SMS & OTP Gateway", "action": "Delete eligible promotional logs", "status": "Completed" },
+        { "systemId": "asset_analytics", "systemName": "Analytics Platform", "action": "De-identification", "status": "Completed" },
+        { "systemId": "asset_core_banking", "systemName": "Core Banking System", "action": "Retention review", "status": "Retained" },
+        { "systemId": "asset_kyc_provider", "systemName": "KYC Verification Provider", "action": "Provider restriction request", "status": "Pending" },
+        { "systemId": "asset_credit_bureau", "systemName": "Credit Bureau", "action": "Legal & bureau review", "status": "Pending" }
+      ],
+      "result": null
+    },
+    {
+      "id": "REQ_1001",
+      "customerId": "C103",
+      "type": "erasure",
+      "channel": "web",
+      "note": "Customer requested deletion of onboarding & marketing records.",
+      "status": "received",
+      "createdAt": "2026-11-10T10:00:00.000Z",
+      "dueAt": "2026-12-10T10:00:00.000Z",
+      "timeline": [{ "step": "received", "at": "2026-11-10T10:00:00.000Z" }],
+      "result": null
+    },
+    {
+      "id": "REQ_1002",
+      "customerId": "C102",
+      "type": "erasure",
+      "channel": "app",
+      "note": "Delete marketing & CRM profile.",
+      "status": "verified",
+      "createdAt": "2026-11-12T12:00:00.000Z",
+      "dueAt": "2026-12-12T12:00:00.000Z",
+      "timeline": [
+        { "step": "received", "at": "2026-11-12T12:00:00.000Z" },
+        { "step": "verified", "at": "2026-11-14T09:30:00.000Z" }
+      ],
+      "result": null
+    },
+    {
+      "id": "REQ_1003",
+      "customerId": "C104",
+      "type": "access",
+      "channel": "email",
+      "note": "Copy of credit assessment and loan records.",
+      "status": "in_progress",
+      "createdAt": "2026-11-24T08:00:00.000Z",
+      "dueAt": "2026-12-24T08:00:00.000Z",
+      "timeline": [
+        { "step": "received", "at": "2026-11-24T08:00:00.000Z" },
+        { "step": "verified", "at": "2026-11-25T10:00:00.000Z" },
+        { "step": "in_progress", "at": "2026-11-27T14:00:00.000Z" }
+      ],
+      "result": null
+    }
+  ],
+  "incidents": [
+    {
+      "id": "INC_1001",
+      "title": "Vendor misconfiguration exposed SMS contact payload",
+      "vendorId": "ven_sms",
+      "vendorName": "SMS & OTP Gateway",
+      "systemIds": ["asset_crm", "asset_sms_provider"],
+      "categories": ["Identity", "Contact"],
+      "affected": 2310,
+      "owner": "DPO Office",
+      "status": "detected",
+      "detectedAt": "2026-12-06T07:30:00.000Z",
+      "regulatorDeadline": "2026-12-09T07:30:00.000Z",
+      "timeline": [{ "step": "detected", "at": "2026-12-06T07:30:00.000Z" }]
+    }
+  ],
+  "integrations": [
+    {
+      "id": "int_aws_s3",
+      "name": "AWS S3 Data Warehouse",
+      "assetId": "asset_aws_s3",
+      "category": "Cloud Storage Discovery",
+      "mode": "Simulated Connector",
+      "status": "Connected",
+      "lastSyncAt": "2026-12-07T09:50:00.000Z",
+      "endpoint": "s3://fintrust-lending-dwh/curated/",
+      "capabilities": ["Schema & PII Discovery", "RoPA Draft Sync", "Data discovery"]
+    },
+    {
+      "id": "int_kyc_db",
+      "name": "PostgreSQL KYC & Core DB",
+      "assetId": "asset_kyc_db",
+      "category": "Database Scanner",
+      "mode": "Simulated Connector",
+      "status": "Connected",
+      "lastSyncAt": "2026-12-07T10:05:00.000Z",
+      "endpoint": "jdbc:postgresql://kyc-db.fintrust.internal:5432/kyc",
+      "capabilities": ["Schema Discovery", "Classification Scan", "Rights orchestration"]
+    },
+    {
+      "id": "int_kyc_provider",
+      "name": "KYC Verification Provider",
+      "assetId": "asset_kyc_provider",
+      "category": "External Identity API",
+      "mode": "Simulated Connector",
+      "status": "Connected",
+      "lastSyncAt": "2026-12-07T10:12:00.000Z",
+      "endpoint": "POST /api/kyc/verify",
+      "capabilities": ["Pre-Transfer Policy Gate", "e-KYC Ref Tracking"]
+    },
+    {
+      "id": "int_credit_bureau",
+      "name": "Credit Bureau",
+      "assetId": "asset_credit_bureau",
+      "category": "External Regulated Bureau",
+      "mode": "Simulated Connector",
+      "status": "Connected",
+      "lastSyncAt": "2026-12-07T10:18:00.000Z",
+      "endpoint": "POST /api/credit/check",
+      "capabilities": ["Consent-Gated Pull", "Report Ref Only (No Copy)"]
+    },
+    {
+      "id": "int_sms_gateway",
+      "name": "SMS & OTP Gateway",
+      "assetId": "asset_sms_provider",
+      "category": "External Messaging API",
+      "mode": "Simulated Connector",
+      "status": "Connected",
+      "lastSyncAt": "2026-12-07T10:30:00.000Z",
+      "endpoint": "POST /api/sms/send",
+      "capabilities": ["Purpose Separation (OTP vs Marketing)", "Suppression Gate"]
+    },
+    {
+      "id": "int_email_provider",
+      "name": "Email Notification Provider",
+      "assetId": "asset_email_provider",
+      "category": "External Messaging API",
+      "mode": "Simulated Connector",
+      "status": "Connected",
+      "lastSyncAt": "2026-12-07T10:36:00.000Z",
+      "endpoint": "POST /api/email/send",
+      "capabilities": ["Transactional Notices", "Delivery Metadata"]
+    },
+    {
+      "id": "int_bank_verify",
+      "name": "Bank Account Verification",
+      "assetId": "asset_bank_verify",
+      "category": "External Financial API",
+      "mode": "Simulated Connector",
+      "status": "Connected",
+      "lastSyncAt": "2026-12-07T10:32:00.000Z",
+      "endpoint": "POST /api/bank/verify",
+      "capabilities": ["Account & IFSC Check", "Transfer Audit"]
+    },
+    {
+      "id": "int_payment_gw",
+      "name": "Payment Gateway",
+      "assetId": "asset_payment_gw",
+      "category": "External Payments API",
+      "mode": "Simulated Connector",
+      "status": "Connected",
+      "lastSyncAt": "2026-12-07T10:33:00.000Z",
+      "endpoint": "POST /api/payment/mandate",
+      "capabilities": ["Tokenized Repayment", "Contractual Ledger"]
+    },
+    {
+      "id": "int_crm_webhook",
+      "name": "CRM Platform (HubSpot / Salesforce)",
+      "assetId": "asset_crm",
+      "category": "SaaS CRM Connector",
+      "mode": "Simulated Connector",
+      "status": "Connected",
+      "lastSyncAt": "2026-12-07T10:20:00.000Z",
+      "endpoint": "POST /api/crm/customer",
+      "capabilities": ["Consent Sync", "Opt-Out Propagation", "Rights orchestration"]
+    },
+    {
+      "id": "int_analytics",
+      "name": "Analytics Platform",
+      "assetId": "asset_analytics",
+      "category": "Behavioral Telemetry",
+      "mode": "Simulated Connector",
+      "status": "Connected",
+      "lastSyncAt": "2026-12-07T10:28:00.000Z",
+      "endpoint": "POST /api/analytics/event",
+      "capabilities": ["Consent-Gated Funnel Events", "De-identification"]
+    }
+  ],
+  "audit": [
+    { "id": "evt_1001", "type": "system.initialized", "detail": "Loaded FinTrust Digital Lending Privacy & Data Lineage demo dataset", "at": "2026-12-07T10:00:00.000Z" },
+    { "id": "evt_1002", "type": "consent.captured", "detail": "CUST-1001 (Arun Kumar): Marketing Communications = DENIED, Credit & Analytics = GRANTED", "at": "2026-12-07T10:05:00.000Z" },
+    { "id": "evt_1003", "type": "transfer.permitted", "detail": "CUST-1001 / LOAN-5001 -> KYC Verification Provider (KYC-REF-9012)", "at": "2026-12-07T10:12:00.000Z" },
+    { "id": "evt_1004", "type": "transfer.permitted", "detail": "CUST-1001 / LOAN-5001 -> Credit Bureau (CRB-REF-4418)", "at": "2026-12-07T10:18:00.000Z" },
+    { "id": "evt_1005", "type": "transfer.permitted", "detail": "CUST-1001 -> SMS & OTP Gateway (Transactional OTP allowed)", "at": "2026-12-07T10:20:00.000Z" },
+    { "id": "evt_1006", "type": "transfer.blocked", "detail": "CUST-1001 -> SMS & OTP Gateway (Marketing SMS BLOCKED — consent denied)", "at": "2026-12-07T10:30:00.000Z" },
+    { "id": "evt_1007", "type": "hold.created", "detail": "C103 (Karthik S): Open fraud investigation", "at": "2026-11-15T10:00:00.000Z" }
+  ]
+}

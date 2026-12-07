@@ -1,0 +1,8 @@
+{
+  "name": "trueprivacy-consent",
+  "version": "1.0.0",
+  "description": "Purpose-based consent orchestration demo: API + dashboard",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "express": "^4.19.2" }
+}

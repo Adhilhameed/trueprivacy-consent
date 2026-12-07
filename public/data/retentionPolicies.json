@@ -1,0 +1,150 @@
+{
+  "policies": [
+    {
+      "id": "pol_kyc_docs",
+      "name": "KYC Document Retention",
+      "dataCategory": "Identity verification documents",
+      "processingActivityId": "pa_kyc",
+      "assetIds": ["asset_kyc_db", "asset_los"],
+      "durationValue": 180,
+      "durationUnit": "days",
+      "startEvent": "KYC verification completed",
+      "expiryAction": "Evaluate deletion eligibility",
+      "active": true,
+      "notes": "Evaluates temporary KYC verification artifacts 180 days after verification completion."
+    },
+    {
+      "id": "pol_marketing_consent",
+      "name": "Marketing Lead Retention",
+      "dataCategory": "Marketing Preferences",
+      "processingActivityId": "pa_marketing",
+      "assetIds": ["asset_crm", "asset_sms_provider"],
+      "durationValue": 6,
+      "durationUnit": "months",
+      "startEvent": "Consent withdrawn or campaign inactive",
+      "expiryAction": "Evaluate deletion eligibility",
+      "active": true,
+      "notes": "Purges promotional contact lists 6 months after opt-out or inactivity."
+    },
+    {
+      "id": "pol_credit_logs",
+      "name": "Credit Bureau Inquiry Logs",
+      "dataCategory": "Credit History",
+      "processingActivityId": "pa_credit",
+      "assetIds": ["asset_credit_sys", "asset_credit_bureau"],
+      "durationValue": 1,
+      "durationUnit": "years",
+      "startEvent": "Credit decision finalized",
+      "expiryAction": "Evaluate deletion eligibility",
+      "active": true,
+      "notes": "Retains external credit pull snapshots for 1 year for underwriting auditability."
+    },
+    {
+      "id": "pol_loan_contract",
+      "name": "Loan Contract & Core Ledger",
+      "dataCategory": "Account Ledger",
+      "processingActivityId": "pa_core",
+      "assetIds": ["asset_core_banking", "asset_los"],
+      "durationValue": 7,
+      "durationUnit": "years",
+      "startEvent": "Loan account closed",
+      "expiryAction": "Retain for statutory compliance",
+      "active": true,
+      "notes": "Statutory banking record-keeping rule blocking premature deletion of active loan records."
+    },
+    {
+      "id": "pol_dwh_analytics",
+      "name": "Data Warehouse Snapshots",
+      "dataCategory": "Analytics",
+      "processingActivityId": "pa_dwh",
+      "assetIds": ["asset_aws_s3"],
+      "durationValue": 365,
+      "durationUnit": "days",
+      "startEvent": "Snapshot ingested",
+      "expiryAction": "Evaluate deletion eligibility",
+      "active": true,
+      "notes": "Annual lifecycle rule for S3 analytical exports."
+    }
+  ],
+  "holds": [
+    {
+      "id": "hold_1",
+      "customerId": "C103",
+      "assetId": "asset_kyc_db",
+      "dataCategory": "Identity verification documents",
+      "type": "fraud",
+      "reason": "Open fraud investigation",
+      "createdAt": "2026-11-15T10:00:00.000Z"
+    }
+  ],
+  "records": [
+    {
+      "id": "rec_kyc_c100",
+      "customerId": "C100",
+      "policyId": "pol_kyc_docs",
+      "assetId": "asset_kyc_db",
+      "processingActivityId": "pa_kyc",
+      "dataCategory": "Identity verification documents",
+      "startDate": "2026-01-01",
+      "hasActiveLoanContract": false,
+      "deleted": false
+    },
+    {
+      "id": "rec_kyc_c101",
+      "customerId": "C101",
+      "policyId": "pol_kyc_docs",
+      "assetId": "asset_kyc_db",
+      "processingActivityId": "pa_kyc",
+      "dataCategory": "Identity verification documents",
+      "startDate": "2026-02-15",
+      "hasActiveLoanContract": true,
+      "deleted": false
+    },
+    {
+      "id": "rec_kyc_c103",
+      "customerId": "C103",
+      "policyId": "pol_kyc_docs",
+      "assetId": "asset_kyc_db",
+      "processingActivityId": "pa_kyc",
+      "dataCategory": "Identity verification documents",
+      "startDate": "2026-01-10",
+      "hasActiveLoanContract": false,
+      "deleted": false
+    },
+    {
+      "id": "rec_mkt_c102",
+      "customerId": "C102",
+      "policyId": "pol_marketing_consent",
+      "assetId": "asset_crm",
+      "processingActivityId": "pa_marketing",
+      "dataCategory": "Marketing Preferences",
+      "startDate": "2026-03-01",
+      "hasActiveLoanContract": false,
+      "deleted": false
+    },
+    {
+      "id": "rec_crd_c104",
+      "customerId": "C104",
+      "policyId": "pol_credit_logs",
+      "assetId": "asset_credit_sys",
+      "processingActivityId": "pa_credit",
+      "dataCategory": "Credit History",
+      "startDate": "2025-10-01",
+      "hasActiveLoanContract": false,
+      "deleted": false
+    },
+    {
+      "id": "rec_dwh_c105",
+      "customerId": "C105",
+      "policyId": "pol_dwh_analytics",
+      "assetId": "asset_aws_s3",
+      "processingActivityId": "pa_dwh",
+      "dataCategory": "Analytics",
+      "startDate": "2026-09-01",
+      "hasActiveLoanContract": false,
+      "deleted": false
+    }
+  ],
+  "deletionJobs": [],
+  "executionLogs": []
+}

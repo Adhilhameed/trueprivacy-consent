@@ -1,0 +1,37 @@
+{
+  "customers": [
+    {
+      "id": "CUST-1001",
+      "name": "Arun Kumar",
+      "email": "arun@example.com",
+      "phone": "9876543210",
+      "applicationId": "LOAN-5001",
+      "loanType": "Personal Loan",
+      "kycRef": "KYC-REF-9012",
+      "creditRef": "CRB-REF-4418"
+    },
+    { "id": "C100", "name": "Asha Menon", "email": "asha.menon@example.in", "phone": "9820111200", "applicationId": "LOAN-4801", "loanType": "Personal Loan" },
+    { "id": "C101", "name": "Ravi Kumar", "email": "ravi.kumar@example.in", "phone": "9820111201", "applicationId": "LOAN-4802", "loanType": "Personal Loan" },
+    { "id": "C102", "name": "Meera Iyer", "email": "meera.iyer@example.in", "phone": "9820111202", "applicationId": "LOAN-4803", "loanType": "Personal Loan" },
+    { "id": "C103", "name": "Karthik S", "email": "karthik.s@example.in", "phone": "9820111203", "applicationId": "LOAN-4804", "loanType": "Personal Loan" },
+    { "id": "C104", "name": "Divya Nair", "email": "divya.nair@example.in", "phone": "9820111204", "applicationId": "LOAN-4805", "loanType": "Personal Loan" },
+    { "id": "C105", "name": "Arjun Rao", "email": "arjun.rao@example.in", "phone": "9820111205", "applicationId": "LOAN-4806", "loanType": "Personal Loan" }
+  ],
+  "consents": [
+    { "id": "cns_arun_credit", "customerId": "CUST-1001", "purposeId": "pa_credit", "purposeName": "Credit Risk Assessment", "status": "granted", "version": 3, "channel": "Mobile App", "at": "2026-12-07T10:05:00.000Z" },
+    { "id": "cns_arun_mkt", "customerId": "CUST-1001", "purposeId": "pa_marketing", "purposeName": "CRM & Marketing Outreach", "status": "withdrawn", "version": 4, "channel": "Mobile App", "at": "2026-12-07T10:05:00.000Z" },
+    { "id": "cns_arun_ana", "customerId": "CUST-1001", "purposeId": "pa_analytics", "purposeName": "Product & Funnel Analytics", "status": "granted", "version": 2, "channel": "Mobile App", "at": "2026-12-07T10:05:00.000Z" },
+
+    { "id": "cns_1001", "customerId": "C100", "purposeId": "pa_marketing", "purposeName": "CRM & Marketing Outreach", "status": "granted", "version": 4, "channel": "web", "at": "2026-09-10T09:15:00.000Z" },
+    { "id": "cns_1002", "customerId": "C100", "purposeId": "pa_credit", "purposeName": "Credit Risk Assessment", "status": "granted", "version": 3, "channel": "web", "at": "2026-09-10T09:16:00.000Z" },
+    { "id": "cns_1003", "customerId": "C101", "purposeId": "pa_marketing", "purposeName": "CRM & Marketing Outreach", "status": "granted", "version": 4, "channel": "app", "at": "2026-09-14T11:20:00.000Z" },
+    { "id": "cns_1004", "customerId": "C101", "purposeId": "pa_credit", "purposeName": "Credit Risk Assessment", "status": "granted", "version": 3, "channel": "app", "at": "2026-09-14T11:22:00.000Z" },
+    { "id": "cns_1005", "customerId": "C102", "purposeId": "pa_marketing", "purposeName": "CRM & Marketing Outreach", "status": "withdrawn", "version": 4, "channel": "portal", "at": "2026-11-02T14:00:00.000Z" },
+    { "id": "cns_1006", "customerId": "C102", "purposeId": "pa_credit", "purposeName": "Credit Risk Assessment", "status": "granted", "version": 3, "channel": "web", "at": "2026-08-20T08:30:00.000Z" },
+    { "id": "cns_1007", "customerId": "C103", "purposeId": "pa_marketing", "purposeName": "CRM & Marketing Outreach", "status": "granted", "version": 4, "channel": "web", "at": "2026-07-05T10:10:00.000Z" },
+    { "id": "cns_1008", "customerId": "C103", "purposeId": "pa_credit", "purposeName": "Credit Risk Assessment", "status": "granted", "version": 3, "channel": "web", "at": "2026-07-05T10:11:00.000Z" },
+    { "id": "cns_1009", "customerId": "C104", "purposeId": "pa_marketing", "purposeName": "CRM & Marketing Outreach", "status": "granted", "version": 4, "channel": "app", "at": "2026-10-01T16:40:00.000Z" },
+    { "id": "cns_1010", "customerId": "C105", "purposeId": "pa_credit", "purposeName": "Credit Risk Assessment", "status": "granted", "version": 3, "channel": "web", "at": "2026-10-12T12:00:00.000Z" }
+  ],
+  "withdrawals": []
+}

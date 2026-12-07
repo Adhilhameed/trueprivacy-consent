@@ -1,0 +1,78 @@
+{
+  "categories": [
+    {
+      "id": "cat_contact",
+      "name": "Contact Information",
+      "description": "How to reach a person: email, phone and postal address.",
+      "sensitivity": "Personal",
+      "countsAs": "Personal data (PII)",
+      "builtIn": true
+    },
+    {
+      "id": "cat_general_id",
+      "name": "General Identifiers",
+      "description": "Names and identifiers that single out a person: user, customer, date of birth and account numbers.",
+      "sensitivity": "Personal",
+      "countsAs": "Personal data (PII)",
+      "builtIn": true
+    },
+    {
+      "id": "cat_gov_id",
+      "name": "Government Identifiers",
+      "description": "Identity numbers issued by a government: Aadhaar, PAN, voter ID, passport, driving licence.",
+      "sensitivity": "Sensitive",
+      "countsAs": "Sensitive personal data",
+      "builtIn": true
+    },
+    {
+      "id": "cat_financial",
+      "name": "Financial & Credit Data",
+      "description": "Bank accounts, IFSC, income, loan amounts, credit scores, EMI mandates and payment tokens.",
+      "sensitivity": "Sensitive",
+      "countsAs": "Sensitive personal data",
+      "builtIn": true
+    },
+    {
+      "id": "cat_online",
+      "name": "Online & Device Identifiers",
+      "description": "Identifiers a person carries online: IP addresses, device IDs, session and funnel events.",
+      "sensitivity": "Personal",
+      "countsAs": "Behavioural",
+      "builtIn": true
+    },
+    {
+      "id": "cat_marketing",
+      "name": "Marketing & Preferences",
+      "description": "Customer opt-ins, campaign segments, and promotional communication preferences.",
+      "sensitivity": "Personal",
+      "countsAs": "Personal data (PII)",
+      "builtIn": true
+    },
+    {
+      "id": "cat_delinquency",
+      "name": "Account & Recovery Data",
+      "description": "Repayment schedules, overdue balances, and collections references.",
+      "sensitivity": "Sensitive",
+      "countsAs": "Financial / Restricted",
+      "builtIn": true
+    }
+  ],
+  "types": [
+    { "id": "dt_email", "name": "Email Address", "categoryId": "cat_contact", "sensitivity": "Personal", "patterns": ["email", "e_mail", "mail"], "builtIn": true },
+    { "id": "dt_phone", "name": "Phone Number", "categoryId": "cat_contact", "sensitivity": "Personal", "patterns": ["phone", "mobile", "msisdn", "contact_no"], "builtIn": true },
+    { "id": "dt_address", "name": "Postal Address", "categoryId": "cat_contact", "sensitivity": "Personal", "patterns": ["address", "pincode", "city"], "builtIn": true },
+    { "id": "dt_cust_id", "name": "Customer / App ID", "categoryId": "cat_general_id", "sensitivity": "Personal", "patterns": ["customer_id", "cust_id", "application_id", "loan_app_id", "user_id"], "builtIn": true },
+    { "id": "dt_full_name", "name": "Full Name", "categoryId": "cat_general_id", "sensitivity": "Personal", "patterns": ["full_name", "name", "applicant_name"], "builtIn": true },
+    { "id": "dt_dob", "name": "Date of Birth", "categoryId": "cat_general_id", "sensitivity": "Sensitive", "patterns": ["date_of_birth", "dob", "birth"], "builtIn": true },
+    { "id": "dt_pan", "name": "PAN Card Number", "categoryId": "cat_gov_id", "sensitivity": "Sensitive", "patterns": ["pan", "pan_number", "kyc_pan"], "builtIn": true },
+    { "id": "dt_aadhaar", "name": "Aadhaar Number", "categoryId": "cat_gov_id", "sensitivity": "Sensitive", "patterns": ["aadhaar", "uid_token", "uidai"], "builtIn": true },
+    { "id": "dt_kyc_ref", "name": "KYC Verification Reference", "categoryId": "cat_gov_id", "sensitivity": "Sensitive", "patterns": ["kyc_ref", "kyc_verified"], "builtIn": true },
+    { "id": "dt_bank_acct", "name": "Bank Account & IFSC", "categoryId": "cat_financial", "sensitivity": "Sensitive", "patterns": ["account_no", "ifsc", "bank_acct"], "builtIn": true },
+    { "id": "dt_income_loan", "name": "Income & Loan Amount", "categoryId": "cat_financial", "sensitivity": "Sensitive", "patterns": ["income", "loan_amount", "disbursement", "tenure", "emi"], "builtIn": true },
+    { "id": "dt_credit_score", "name": "Credit Score & Bureau Ref", "categoryId": "cat_financial", "sensitivity": "Sensitive", "patterns": ["risk_score", "credit_ref", "debt_ratio"], "builtIn": true },
+    { "id": "dt_payment_tok", "name": "Payment Token", "categoryId": "cat_financial", "sensitivity": "Sensitive", "patterns": ["payment_token", "nach", "mandate"], "builtIn": true },
+    { "id": "dt_device", "name": "Device & Funnel Telemetry", "categoryId": "cat_online", "sensitivity": "Personal", "patterns": ["device_id", "ip_address", "funnel_step", "campaign_source"], "builtIn": true },
+    { "id": "dt_mkt_opt", "name": "Marketing Opt-In", "categoryId": "cat_marketing", "sensitivity": "Personal", "patterns": ["marketing_opt_in", "campaign_segment", "otp_or_campaign"], "builtIn": true },
+    { "id": "dt_overdue", "name": "Overdue Balance", "categoryId": "cat_delinquency", "sensitivity": "Sensitive", "patterns": ["overdue_amount", "delinquency"], "builtIn": true }
+  ]
+}

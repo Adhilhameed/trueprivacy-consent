@@ -1,0 +1,382 @@
+{
+  "assets": [
+    {
+      "id": "mod_web",
+      "name": "Loan Web App",
+      "type": "Web Application",
+      "lineageColumn": "collection",
+      "tier": 0,
+      "classification": "Internal",
+      "owner": "Digital Lending",
+      "datasets": ["loan_intake"],
+      "dataCategories": ["Identity", "Contact", "KYC Documents"],
+      "fields": ["customer_id", "full_name", "email", "phone", "PAN", "date_of_birth", "custom_referral_code"],
+      "recordCount": 4200,
+      "discoveryStatus": "Verified",
+      "purposeId": "pa_mod_kyc"
+    },
+    {
+      "id": "mod_kyc_db",
+      "name": "KYC Database",
+      "type": "PostgreSQL",
+      "lineageColumn": "storage",
+      "tier": 0,
+      "classification": "Internal",
+      "owner": "Compliance Team",
+      "datasets": ["kyc_profiles"],
+      "dataCategories": ["Identity", "KYC Documents"],
+      "fields": ["customer_id", "full_name", "PAN", "Aadhaar", "date_of_birth"],
+      "recordCount": 4200,
+      "discoveryStatus": "Verified",
+      "purposeId": "pa_mod_kyc"
+    },
+    {
+      "id": "mod_loan_db",
+      "name": "Core Loan DB",
+      "type": "Relational Database",
+      "lineageColumn": "storage",
+      "tier": 1,
+      "classification": "Internal",
+      "owner": "",
+      "datasets": ["loan_accounts"],
+      "dataCategories": ["Identity", "Financial"],
+      "fields": ["customer_id", "application_id", "PAN", "account_no", "ifsc", "loan_amount"],
+      "recordCount": 3150,
+      "discoveryStatus": "Discovered",
+      "purposeId": "pa_mod_loan"
+    },
+    {
+      "id": "mod_crm",
+      "name": "CRM Platform",
+      "type": "SaaS CRM",
+      "lineageColumn": "storage",
+      "tier": 2,
+      "classification": "Internal",
+      "owner": "Growth & CX",
+      "datasets": ["crm_contacts"],
+      "dataCategories": ["Identity", "Contact", "Marketing"],
+      "fields": ["customer_id", "full_name", "email", "phone", "marketing_opt_in"],
+      "recordCount": 3900,
+      "discoveryStatus": "Verified",
+      "purposeId": "pa_mod_mkt"
+    },
+    {
+      "id": "mod_bureau",
+      "name": "Credit Bureau",
+      "type": "External Vendor",
+      "lineageColumn": "recipient",
+      "tier": 0,
+      "classification": "External",
+      "owner": "Risk Underwriting",
+      "datasets": ["bureau_enquiry"],
+      "dataCategories": ["Identity", "Financial"],
+      "fields": ["full_name", "PAN", "date_of_birth", "loan_amount"],
+      "recordCount": 2800,
+      "discoveryStatus": "Verified",
+      "purposeId": "pa_mod_credit",
+      "vendorId": "ven_mod_bureau"
+    },
+    {
+      "id": "mod_sms",
+      "name": "SMS Gateway",
+      "type": "External Vendor",
+      "lineageColumn": "recipient",
+      "tier": 0,
+      "classification": "External",
+      "owner": "Messaging Ops",
+      "datasets": ["sms_logs"],
+      "dataCategories": ["Identity", "Contact"],
+      "fields": ["customer_id", "phone"],
+      "recordCount": 4100,
+      "discoveryStatus": "Verified",
+      "purposeId": "pa_mod_mkt",
+      "vendorId": "ven_mod_sms"
+    }
+  ],
+  "processingActivities": [
+    {
+      "id": "pa_mod_kyc",
+      "name": "KYC Verification",
+      "purpose": "Verify applicant identity under RBI KYC rules",
+      "legalBasis": "legal_obligation",
+      "status": "Approved",
+      "dataCategories": ["Identity", "KYC Documents"],
+      "assetIds": ["mod_web", "mod_kyc_db"],
+      "retentionDays": 180,
+      "owner": "Compliance Team"
+    },
+    {
+      "id": "pa_mod_loan",
+      "name": "Loan Origination",
+      "purpose": "Underwrite and service personal loan contracts",
+      "legalBasis": "contract",
+      "status": "Approved",
+      "dataCategories": ["Identity", "Financial"],
+      "assetIds": ["mod_kyc_db", "mod_loan_db"],
+      "retentionDays": 2555,
+      "owner": "Retail Lending"
+    },
+    {
+      "id": "pa_mod_credit",
+      "name": "Credit Assessment",
+      "purpose": "Assess creditworthiness via external credit bureau",
+      "legalBasis": "consent",
+      "status": "Approved",
+      "dataCategories": ["Identity", "Financial"],
+      "assetIds": ["mod_loan_db", "mod_bureau"],
+      "retentionDays": 365,
+      "owner": "Risk Team"
+    },
+    {
+      "id": "pa_mod_mkt",
+      "name": "Marketing Outreach",
+      "purpose": "Send promotional loan offers via CRM and SMS",
+      "legalBasis": "consent",
+      "status": "Approved",
+      "dataCategories": ["Identity", "Contact", "Marketing"],
+      "assetIds": ["mod_crm", "mod_sms"],
+      "retentionDays": 180,
+      "owner": "Growth & CX"
+    }
+  ],
+  "vendors": [
+    {
+      "id": "ven_mod_bureau",
+      "name": "Credit Bureau",
+      "assetId": "mod_bureau",
+      "purposeIds": ["pa_mod_credit"],
+      "dataShared": ["full_name", "PAN", "date_of_birth", "loan_amount"],
+      "connected": true,
+      "assessment": { "score": 76, "expiresAt": "2027-06-30T00:00:00.000Z" }
+    },
+    {
+      "id": "ven_mod_sms",
+      "name": "SMS Gateway",
+      "assetId": "mod_sms",
+      "purposeIds": ["pa_mod_mkt"],
+      "dataShared": ["customer_id", "phone"],
+      "connected": true,
+      "assessment": { "score": 68, "expiresAt": "2027-01-15T00:00:00.000Z" }
+    }
+  ],
+  "dataFlows": [
+    {
+      "id": "fl_mod_1",
+      "sourceSystemId": "mod_web",
+      "destinationSystemId": "mod_kyc_db",
+      "sourceDataset": "loan_intake",
+      "destinationDataset": "kyc_profiles",
+      "processingActivityId": "pa_mod_kyc",
+      "purpose": "Verify applicant identity under RBI KYC rules",
+      "legalBasis": "legal_obligation",
+      "dataCategories": ["Identity", "KYC Documents"],
+      "dataFields": ["customer_id", "full_name", "PAN", "date_of_birth"],
+      "transferMethod": "HTTPS REST API",
+      "classification": "Internal",
+      "consentRequired": false,
+      "relationshipSource": "Verified",
+      "verificationStatus": "Verified",
+      "riskLevel": "medium",
+      "recordCount": 4200
+    },
+    {
+      "id": "fl_mod_2",
+      "sourceSystemId": "mod_kyc_db",
+      "destinationSystemId": "mod_loan_db",
+      "sourceDataset": "kyc_profiles",
+      "destinationDataset": "loan_accounts",
+      "processingActivityId": "pa_mod_loan",
+      "purpose": "Underwrite and service personal loan contracts",
+      "legalBasis": "contract",
+      "dataCategories": ["Identity", "Financial"],
+      "dataFields": ["customer_id", "PAN"],
+      "transferMethod": "Internal Event Bus",
+      "classification": "Internal",
+      "consentRequired": false,
+      "relationshipSource": "Verified",
+      "verificationStatus": "Verified",
+      "riskLevel": "medium",
+      "recordCount": 3150
+    },
+    {
+      "id": "fl_mod_3",
+      "sourceSystemId": "mod_loan_db",
+      "destinationSystemId": "mod_bureau",
+      "sourceDataset": "loan_accounts",
+      "destinationDataset": "bureau_enquiry",
+      "processingActivityId": "pa_mod_credit",
+      "purpose": "Assess creditworthiness via external credit bureau",
+      "legalBasis": "consent",
+      "dataCategories": ["Identity", "Financial"],
+      "dataFields": ["PAN", "loan_amount"],
+      "transferMethod": "Mutual TLS REST API",
+      "classification": "External",
+      "consentRequired": true,
+      "relationshipSource": "Verified",
+      "verificationStatus": "Verified",
+      "riskLevel": "high",
+      "recordCount": 2800
+    },
+    {
+      "id": "fl_mod_4",
+      "sourceSystemId": "mod_loan_db",
+      "destinationSystemId": "mod_crm",
+      "sourceDataset": "loan_accounts",
+      "destinationDataset": "crm_contacts",
+      "processingActivityId": "pa_mod_mkt",
+      "purpose": "Send promotional loan offers via CRM and SMS",
+      "legalBasis": "consent",
+      "dataCategories": ["Identity", "Contact"],
+      "dataFields": ["customer_id"],
+      "transferMethod": "Webhook Sync",
+      "classification": "Internal",
+      "consentRequired": true,
+      "relationshipSource": "Inferred",
+      "verificationStatus": "Unverified",
+      "riskLevel": "medium",
+      "recordCount": 3150
+    }
+  ],
+  "customers": [
+    { "id": "CUST-101", "name": "Arun Kumar", "email": "arun@example.com", "phone": "9876543210", "applicationId": "LOAN-5001", "loanType": "Personal Loan" },
+    { "id": "CUST-102", "name": "Meera Iyer", "email": "meera@example.com", "phone": "9820111202", "applicationId": "LOAN-5002", "loanType": "Personal Loan" },
+    { "id": "CUST-103", "name": "Karthik S", "email": "karthik@example.com", "phone": "9820111203", "applicationId": "LOAN-5003", "loanType": "Personal Loan" }
+  ],
+  "consents": [
+    { "id": "cns_m1", "customerId": "CUST-101", "purposeId": "pa_mod_credit", "purposeName": "Credit Assessment", "status": "granted", "version": 1, "channel": "Web", "at": "2026-12-01T10:00:00.000Z" },
+    { "id": "cns_m2", "customerId": "CUST-101", "purposeId": "pa_mod_mkt", "purposeName": "Marketing Outreach", "status": "withdrawn", "version": 1, "channel": "Web", "at": "2026-12-02T11:00:00.000Z" },
+    { "id": "cns_m3", "customerId": "CUST-102", "purposeId": "pa_mod_credit", "purposeName": "Credit Assessment", "status": "granted", "version": 1, "channel": "Mobile App", "at": "2026-12-03T09:00:00.000Z" },
+    { "id": "cns_m4", "customerId": "CUST-102", "purposeId": "pa_mod_mkt", "purposeName": "Marketing Outreach", "status": "granted", "version": 1, "channel": "Mobile App", "at": "2026-12-03T09:05:00.000Z" }
+  ],
+  "retentionPolicies": [
+    {
+      "id": "pol_mod_kyc",
+      "name": "KYC Document Retention",
+      "dataCategory": "Identity verification documents",
+      "processingActivityId": "pa_mod_kyc",
+      "assetIds": ["mod_kyc_db"],
+      "durationValue": 180,
+      "durationUnit": "days",
+      "startEvent": "KYC verification completed",
+      "expiryAction": "Evaluate deletion eligibility",
+      "active": true
+    },
+    {
+      "id": "pol_mod_mkt",
+      "name": "Marketing Lead Retention",
+      "dataCategory": "Marketing",
+      "processingActivityId": "pa_mod_mkt",
+      "assetIds": ["mod_crm", "mod_sms"],
+      "durationValue": 6,
+      "durationUnit": "months",
+      "startEvent": "Consent withdrawn",
+      "expiryAction": "Evaluate deletion eligibility",
+      "active": true
+    }
+  ],
+  "holds": [
+    {
+      "id": "hold_mod_1",
+      "customerId": "CUST-103",
+      "assetId": "mod_kyc_db",
+      "dataCategory": "Identity verification documents",
+      "type": "fraud",
+      "reason": "Open fraud investigation",
+      "createdAt": "2026-11-20T10:00:00.000Z"
+    }
+  ],
+  "retentionRecords": [
+    {
+      "id": "rec_mod_101",
+      "customerId": "CUST-101",
+      "policyId": "pol_mod_kyc",
+      "assetId": "mod_kyc_db",
+      "processingActivityId": "pa_mod_kyc",
+      "dataCategory": "Identity verification documents",
+      "startDate": "2026-01-01",
+      "hasActiveLoanContract": false,
+      "deleted": false
+    },
+    {
+      "id": "rec_mod_103",
+      "customerId": "CUST-103",
+      "policyId": "pol_mod_kyc",
+      "assetId": "mod_kyc_db",
+      "processingActivityId": "pa_mod_kyc",
+      "dataCategory": "Identity verification documents",
+      "startDate": "2026-01-10",
+      "hasActiveLoanContract": false,
+      "deleted": false
+    }
+  ],
+  "workflows": [
+    {
+      "id": "wf_mod_withdraw",
+      "name": "Consent Withdrawal Cascade",
+      "description": "Stops marketing workflows and notifies admin without auto-deleting records.",
+      "trigger": "Consent withdrawn",
+      "enabled": true,
+      "steps": [
+        { "id": "s1", "action": "Identify downstream systems", "condition": "always", "label": "Trace CRM & SMS Gateway" },
+        { "id": "s2", "action": "Simulate external API call", "condition": "if_external_vendor", "label": "Send stop-processing webhook" },
+        { "id": "s3", "action": "Notify administrator", "condition": "always", "label": "Log compliance alert" }
+      ]
+    },
+    {
+      "id": "wf_mod_retention",
+      "name": "Retention Expiry Evaluation",
+      "description": "Evaluates expired KYC records while respecting legal holds.",
+      "trigger": "Retention expired",
+      "enabled": true,
+      "steps": [
+        { "id": "s1", "action": "Identify downstream systems", "condition": "always", "label": "Find downstream replicas" },
+        { "id": "s2", "action": "Create deletion task", "condition": "if_no_legal_hold", "label": "Queue simulated deletion task" },
+        { "id": "s3", "action": "Update workflow status", "condition": "always", "label": "Record audit result" }
+      ]
+    }
+  ],
+  "transferEvents": [
+    {
+      "id": "tx_mod_1",
+      "customerId": "CUST-101",
+      "applicationId": "LOAN-5001",
+      "sourceSystemId": "mod_loan_db",
+      "destinationSystemId": "mod_bureau",
+      "dataCategory": "Identity / Financial",
+      "dataFields": ["PAN", "loan_amount"],
+      "processingActivityId": "pa_mod_credit",
+      "purpose": "Credit Assessment",
+      "legalBasis": "consent",
+      "transferMethod": "Mutual TLS REST API",
+      "timestamp": "2026-12-07T10:15:00.000Z",
+      "decision": "PERMITTED",
+      "status": "Completed",
+      "referenceId": "CRB-MOD-101",
+      "reason": "Credit Assessment consent granted"
+    },
+    {
+      "id": "tx_mod_2",
+      "customerId": "CUST-101",
+      "applicationId": "LOAN-5001",
+      "sourceSystemId": "mod_crm",
+      "destinationSystemId": "mod_sms",
+      "dataCategory": "Contact / Marketing",
+      "dataFields": ["customer_id", "phone"],
+      "processingActivityId": "pa_mod_mkt",
+      "purpose": "Marketing Outreach",
+      "legalBasis": "consent",
+      "transferMethod": "Webhook API",
+      "timestamp": "2026-12-07T10:25:00.000Z",
+      "decision": "BLOCKED",
+      "status": "Blocked",
+      "referenceId": "BLK-MOD-202",
+      "reason": "Marketing Outreach consent is withdrawn"
+    }
+  ],
+  "integrations": [
+    { "id": "int_m1", "name": "Loan Web App Intake", "assetId": "mod_web", "category": "Collection", "mode": "Simulated Connector", "status": "Connected", "lastSyncAt": "2026-12-07T10:00:00.000Z", "endpoint": "POST /api/intake", "capabilities": ["Consent Capture"] },
+    { "id": "int_m2", "name": "KYC PostgreSQL Scanner", "assetId": "mod_kyc_db", "category": "Database", "mode": "Simulated Connector", "status": "Connected", "lastSyncAt": "2026-12-07T10:05:00.000Z", "endpoint": "jdbc://kyc-db:5432/kyc", "capabilities": ["Data discovery"] },
+    { "id": "int_m3", "name": "Credit Bureau API", "assetId": "mod_bureau", "category": "External Bureau", "mode": "Simulated Connector", "status": "Connected", "lastSyncAt": "2026-12-07T10:15:00.000Z", "endpoint": "POST /api/credit/check", "capabilities": ["Consent Gate"] },
+    { "id": "int_m4", "name": "SMS Gateway Webhook", "assetId": "mod_sms", "category": "Messaging API", "mode": "Simulated Connector", "status": "Connected", "lastSyncAt": "2026-12-07T10:25:00.000Z", "endpoint": "POST /api/sms/send", "capabilities": ["Suppression Gate"] }
+  ]
+}

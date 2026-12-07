@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TruePrivacy · Digital Lending</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--side:#fafafb;--ink:#0f1222;--mute:#5d6678;--line:#e6e8ee;--accent:#4b2bb8;--accent-bg:#efebfc;--ok:#17775a;--ok-bg:#e0f3ec;--warn:#8a5a0b;--warn-bg:#fdf3d9;--bad:#b3261e;--bad-bg:#fbe4e2;--chip:#f1f2f6;--dark:#0f1222}
+@media (prefers-color-scheme:dark){:root{--bg:#10131a;--side:#141822;--ink:#e8ebf2;--mute:#9aa3b5;--line:#2a3040;--accent:#a592f5;--accent-bg:#2a2450;--ok:#5fd0a7;--ok-bg:#16332a;--warn:#e8b45a;--warn-bg:#3a2d12;--bad:#f28b82;--bad-bg:#3b1d1b;--chip:#232938;--dark:#05070c}}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+nav{background:var(--side);border-right:1px solid var(--line);padding:16px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;margin:0 6px 14px}.brand svg{flex:none}
+.jump{width:100%;display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;margin-bottom:10px;color:var(--mute)}
+.jump input{border:0;outline:0;background:none;color:var(--ink);font:inherit;width:100%;padding:0}.jump kbd{font:11px ui-monospace,monospace;border:1px solid var(--line);border-radius:5px;padding:0 5px;background:var(--chip)}
+nav small{display:block;color:var(--mute);margin:16px 10px 4px;font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
+nav a{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;border-radius:9px;color:var(--ink);text-decoration:none}
+nav a:hover{background:var(--chip)}nav a.on{background:var(--accent-bg);color:var(--accent);font-weight:500}
+nav a em{font-style:normal;font-size:11px;padding:0 8px;border-radius:99px;background:var(--accent-bg);color:var(--accent)}
+main{padding:22px 32px;max-width:1280px;width:100%}
+h1{font-size:24px;font-weight:600;margin:0 0 4px}.sub{color:var(--mute);margin:0 0 14px}.mute{color:var(--mute);font-size:12px}
+.tabs{display:flex;gap:26px;border-bottom:1px solid var(--line);margin-bottom:16px}.tabs a{padding:8px 0;color:var(--mute);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}.tabs a.on{color:var(--ink);border-color:var(--ink);font-weight:500}
+.banner{border:1px solid var(--accent);background:var(--accent-bg);color:var(--accent);border-radius:12px;padding:11px 16px;margin-bottom:14px;font-weight:500}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:16px}
+.k{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg)}.k.w{background:var(--warn-bg);border-color:transparent}.k.p{background:var(--accent-bg);border-color:transparent}
+.k span{color:var(--mute)}.k b{display:block;font-size:28px;font-weight:600;line-height:1.3}.k.dark{background:var(--dark);color:#fff;border-color:var(--dark);display:flex;flex-direction:column;justify-content:space-between}.k.dark span{color:#c9cde0}
+.k.dark button{align-self:flex-start;background:none;border:0;color:#fff;font-size:17px;font-weight:600;padding:0}
+.box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg);min-width:0}.box h3{font-size:14px;font-weight:600;margin:0 0 8px}
+.tool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.seg{display:inline-flex;gap:6px}.seg button{border-radius:10px}.seg button.on,button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button,select,input.f{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 14px}button{cursor:pointer}button:hover{border-color:var(--accent)}button.sm{padding:2px 10px;font-size:12px}
+input.f{min-width:220px}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pill{display:inline-block;font-size:12px;padding:1px 9px;border-radius:99px;background:var(--chip);color:var(--mute);white-space:nowrap}.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.warn{background:var(--warn-bg);color:var(--warn)}.pill.bad{background:var(--bad-bg);color:var(--bad)}.pill.acc{background:var(--accent-bg);color:var(--accent)}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-weight:500;color:var(--mute);font-size:12px;padding:7px 8px;border-bottom:1px solid var(--line)}td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto}.two{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:12px}.col>small{display:block;color:var(--mute);font-size:12px;margin-bottom:6px}
+.node{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin-bottom:7px;background:var(--bg)}.node.on{border-color:var(--accent);background:var(--accent-bg)}.node.dim{opacity:.35}.node.bad{border-color:var(--bad)}.node span{display:block;font-size:11px;color:var(--mute)}
+.rw{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:13px}.rw:first-of-type{border-top:0}
+.act{display:flex;gap:12px;align-items:center;padding:11px 14px;border-top:1px solid var(--line)}.act:first-child{border-top:0}.act b{font-weight:500;display:block}
+.ct{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.bar{height:6px;background:var(--chip);border-radius:3px;overflow:hidden;flex:1;min-width:60px}.bar i{display:block;height:100%;background:var(--accent)}
+.step{display:grid;grid-template-columns:30px 1fr auto;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.step:first-child{border-top:0}
+.num{width:26px;height:26px;border-radius:50%;background:var(--accent-bg);color:var(--accent);display:grid;place-items:center;font-size:12px}.done .num{background:var(--ok-bg);color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.chips span{font-size:11px;padding:2px 7px;border-radius:6px;background:var(--chip);color:var(--mute)}
+.empty{color:var(--mute);padding:18px 0;text-align:center}.err{color:var(--bad);padding:18px 0}
+.toast{position:fixed;bottom:18px;right:18px;background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}.toast.show{opacity:1}
+@media(max-width:1000px){.two{grid-template-columns:1fr}.cols{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){body{grid-template-columns:1fr}nav{position:static;height:auto}main{padding:16px}}
+</style></head><body>
+<nav><div class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5l8-3z" fill="#4b2bb8"/><path d="M12 6v12M8 9v6M16 9v6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>TruePrivacy</div>
+<label class="jump"><input id="jump" placeholder="Jump to..." aria-label="Jump to page"><kbd>Ctrl K</kbd></label><div id="nav"></div></nav>
+<main id="view"><div class="empty">Loading…</div></main><div class="toast" id="toast" role="status"></div>
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const api=async(u,o)=>{const r=await fetch('/api'+u,o&&{method:'POST',headers:{'Content-Type':'application/json'},body:o.body&&JSON.stringify(o.body)});const j=await r.json();if(!r.ok)throw new Error(j.error||'Request failed');return j};
+const pill=(c,t)=>`<span class="pill ${c}">${esc(t)}</span>`;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600)};
+const left=iso=>{const ms=new Date(iso)-Date.now(),h=Math.round(ms/36e5);return ms<0?pill('bad',Math.ceil(-ms/864e5)+'d overdue'):h<72?pill(h<24?'bad':'warn',h+'h left'):pill('ok',Math.round(h/24)+'d left')};
+const ago=iso=>{const s=Math.round((Date.now()-new Date(iso))/1000);return s<60?s+'s ago':s<3600?Math.round(s/60)+'m ago':Math.round(s/3600)+'h ago'};
+const basis=b=>({consent:'Consent',contract:'Contract',legal_obligation:'Legal obligation',legitimate_interest:'Legitimate interest',none:'No purpose'}[b]||b);
+const NAV=[['overview','Overview'],['journey','Digital Lending','New'],['g','Data governance'],['dataflows','Data Map'],['retention','Retention'],['g','Privacy operations'],['requests','Privacy Requests'],['/privacy-centre.html','Privacy Center','Open'],['consents','Consent Records'],['vendors','Vendors'],['audit','Audit Log']];
+$('#nav').innerHTML=NAV.map(n=>n[0]==='g'?`<small>${n[1]}</small>`:`<a href="${n[0][0]==='/'?n[0]+'" target="_blank':'#'+n[0]}" data-r="${n[0]}">${n[1]}${n[2]?`<em>${n[2]}</em>`:''}</a>`).join('');
+const head=(t,s)=>`<h1>${t}</h1><p class="sub">${s}</p>`;
+const tbl=(h,rows)=>`<div class="box scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.length?rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${h.length}" class="empty">Nothing here yet.</td></tr>`}</table></div>`;
+const lv={danger:['var(--bad-bg)','var(--bad)'],warn:['var(--warn-bg)','var(--warn)'],info:['var(--accent-bg)','var(--accent)']};
+let meta,LG={cid:'',mode:'cols',sel:null,q:'',lb:'',tab:'Details'};
+
+const views={
+async overview(){
+ const s=await api('/summary'),col=s.posture>=80?'#17b26a':s.posture>=60?'#e8a317':'#d92d20';
+ return head('Overview','What needs attention across lending data, consent and vendors.')+`
+ <div class="cards"><div class="k"><span>Data stores</span><b>${s.dataStores}</b><span>${s.unmappedCount} with no purpose</span></div>
+ <div class="k"><span>Active consents</span><b>${s.activeConsents}</b><span>${s.checks} checks, ${s.denied} denied</span></div>
+ <div class="k w"><span>Open requests</span><b>${s.openRequests}</b><span>${s.dueSoon} due within 3 days</span></div>
+ <div class="k"><span>Open incidents</span><b>${s.openIncidents}</b><span>${s.incident?s.incident.hoursLeft+'h to notice':'None open'}</span></div>
+ <div class="k p" style="display:flex;gap:12px;align-items:center"><svg width="56" height="56" viewBox="0 0 52 52" role="img" aria-label="Compliance posture ${s.posture}"><circle cx="26" cy="26" r="21" fill="none" stroke="var(--chip)" stroke-width="6"/><circle cx="26" cy="26" r="21" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${Math.round(s.posture*1.32)} 140" transform="rotate(-90 26 26)"/><text x="26" y="27" text-anchor="middle" dominant-baseline="central" font-size="14" fill="var(--ink)">${s.posture}</text></svg><div><b style="font-size:15px">Compliance posture</b><span>DPDP, GDPR, RBI</span></div></div></div>
+ <h3 style="margin:18px 0 8px">What should we do next?</h3><div class="box" style="padding:0">${s.actions.length?s.actions.map(a=>`<div class="act"><span class="ct" style="background:${lv[a.level][0]};color:${lv[a.level][1]}">${a.n}</span><div style="flex:1"><b>${esc(a.title)}</b><span class="mute">${esc(a.detail)}</span></div><button onclick="location.hash='${a.route==='inventory'||a.route==='lineage'?'dataflows':a.route==='withdrawals'||a.route==='incidents'?'overview':a.route==='assessments'?'vendors':a.route}'">${esc(a.cta)}</button></div>`).join(''):'<div class="empty">Nothing needs attention right now.</div>'}</div>
+ <div class="two" style="grid-template-columns:1fr 1fr;margin-top:16px"><div class="box"><h3>Consent by purpose</h3>${s.perPurpose.map(p=>`<div class="rw"><span style="width:170px">${esc(p.name)}</span><div class="bar"><i style="width:${p.pct}%"></i></div><span style="width:36px;text-align:right">${p.pct}%</span></div>`).join('')}</div>
+ <div class="box"><h3>Vendor risk</h3>${s.vendors.map(v=>`<div class="rw"><span style="flex:1">${esc(v.name)}</span>${pill({high:'bad',medium:'warn',low:'ok'}[v.risk],v.risk)}</div>`).join('')}</div></div>`;
+},
+async journey(){
+ const d=await api('/lending/demo'),c=d.customer,done=new Set(d.events.map(e=>e.step));
+ return head('Digital Lending','A simulated loan journey showing which systems and providers receive borrower data, and why. No real provider is contacted.')+`
+ <div class="cards"><div class="k"><span>Customer</span><b style="font-size:20px">${esc(c.name)}</b><span>${esc(c.customerId)}</span></div>
+ <div class="k"><span>Application</span><b style="font-size:20px">${esc(c.applicationId)}</b><span>Personal loan</span></div>
+ <div class="k"><span>Requested amount</span><b style="font-size:20px">₹${Number(c.loanAmount).toLocaleString('en-IN')}</b><span>Illustrative</span></div>
+ <div class="k p"><span>Simulated decision</span><b style="font-size:20px">${d.events.length?'Approved':'Pending'}</b><span>Score ${c.creditScore}</span></div>
+ <div class="k dark"><span>Simulate a borrower</span><button id="lrun">+ Run loan journey</button></div></div>
+ <div class="tool"><button id="lreset">Reset demo events</button><a class="mute" href="#dataflows">Open Data Map</a></div>
+ <div class="box"><h3>Loan processing sequence</h3>${d.steps.map(s=>`<div class="step ${done.has(s.step)?'done':''}"><span class="num">${done.has(s.step)?'✓':s.step}</span><div><b style="font-weight:500">${esc(s.label)}</b><div class="mute">${esc(s.source)} → ${esc(s.destination)}</div><div class="chips">${s.fields.map(f=>`<span>${esc(f)}</span>`).join('')}</div></div>${pill('acc',s.purpose)}</div>`).join('')}</div>
+ <h3 style="margin:18px 0 8px">Live simulated transfer events</h3>${tbl(['Event','Source → Destination','Purpose','Data','Status','Time'],d.events.slice(0,30).map(e=>[esc(e.label),esc(e.source+' → '+e.destination),esc(e.purpose),`<span class="mute">${esc(e.fields.join(', '))}</span>`,pill('ok','Simulated success'),`<span class="mute">${ago(e.at)}</span>`]))}`;
+},
+async dataflows(){
+ meta=meta||await api('/meta');
+ const g=await api('/lineage/graph'+(LG.cid?'?customerId='+encodeURIComponent(LG.cid):'')),s=g.summary;LG.g=g;
+ return head('Data Map','Where personal data goes: from where it is collected, through the purposes it serves, to the systems and third parties that receive it.')+`
+ <div class="tabs"><a href="#overview">Overview</a><a href="#dataflows" class="on">Data flows</a></div>
+ <div class="banner">${g.issues.length} findings: ${s.withoutConsent} flows without active consent · ${s.unmapped} stores with no approved purpose</div>
+ <div class="cards"><div class="k"><span>Data flows</span><b>${s.flows}</b><span>Between ${s.stores} systems &amp; ${s.vendors} external recipients</span></div>
+ <div class="k w"><span>Need review</span><b>${g.issues.filter(i=>i.level!=='info').length}</b><span>${s.unmapped} unapproved · ${s.withoutConsent} without consent</span></div>
+ <div class="k p"><span>Purposes</span><b>${s.purposes}</b><span>${s.sources} collection points</span></div>
+ <div class="k dark"><span>Export every flow as CSV</span><a href="/api/lineage/export" download><button>+ Export CSV</button></a></div></div>
+ <div class="box" style="margin-bottom:14px"><div class="tool" style="margin:0"><div class="seg"><button data-m="cols" class="${LG.mode==='cols'?'on':''}">4-Column</button><button data-m="table" class="${LG.mode==='table'?'on':''}">Table</button></div>
+ <input class="f" id="lq" placeholder="Find a system, purpose or vendor" aria-label="Search" value="${esc(LG.q)}"><select id="lb" aria-label="Legal basis"><option value="">All legal bases</option>${['consent','contract','legal_obligation','legitimate_interest','none'].map(b=>`<option value="${b}"${LG.lb===b?' selected':''}>${basis(b)}</option>`).join('')}</select>
+ <select id="lc" aria-label="Customer"><option value="">All customers</option>${meta.customers.map(c=>`<option value="${esc(c.id)}"${c.id===LG.cid?' selected':''}>${esc(c.name)} (${esc(c.id)})</option>`).join('')}</select>${g.hold?pill('warn','Legal hold: '+g.hold.reason):''}</div></div>
+ <div class="two"><div class="box scroll" id="lgmain"></div><div class="box" id="lgside"></div></div>`;
+}
+,
+async retention(){
+ const [p,h]=await Promise.all([api('/retention/preview'),api('/holds')]);
+ return head('Retention','Delete what is due. Keep what rules or holds require.')+`<div class="cards"><div class="k"><span>Due for deletion</span><b>${p.delete}</b></div><div class="k p"><span>Kept by rule or hold</span><b>${p.blocked}</b></div><div class="k w"><span>Active legal holds</span><b>${h.length}</b></div><div class="k dark"><span>Delete eligible records</span><button id="rrun">+ Run deletion</button></div></div>`+
+ tbl(['Customer','Purpose','Age','Outcome'],p.sample.map(r=>[esc(r.customerId),esc(r.purposeId),Math.round(r.ageDays/36.5)/10+' yrs',pill(r.action==='delete'?'ok':'acc',r.action==='delete'?'Delete':'Keep')+' <span class="mute">'+esc(r.reason)+'</span>']));
+},
+async requests(){
+ meta=meta||await api('/meta');const r=await api('/requests'),nx={received:'Verify identity',verified:'Start work',in_progress:'Complete'};
+ const nm=id=>meta.customers.find(c=>c.id===id)?.name||id;
+ return head('Privacy Requests','Access, correction, erasure and grievance requests from every channel.')+tbl(['Request','Customer','Channel','Due','Status',''],r.map(x=>[esc(x.type)+'<br><span class="mute">'+x.id+'</span>',esc(nm(x.customerId)),esc(x.channel),x.status==='completed'?'':left(x.dueAt),pill(x.status==='completed'?'ok':'acc',x.status.replace('_',' ')),x.status!=='completed'?`<button class="sm" data-adv="${x.id}">${nx[x.status]}</button>`:'']));
+},
+async consents(){
+ meta=meta||await api('/meta');const c=await api('/consents'),nm=id=>meta.customers.find(x=>x.id===id)?.name||id,pn=id=>meta.purposes.find(x=>x.id===id)?.name||id;
+ return head('Consent Records','Each record keeps the purpose, notice version, channel and time.')+tbl(['Customer','Purpose','Notice','Channel','When','Status'],c.slice().reverse().slice(0,60).map(x=>[esc(nm(x.customerId)),esc(pn(x.purposeId)),'v'+x.version,esc(x.channel),`<span class="mute">${ago(x.at)}</span>`,pill(x.status==='granted'?'ok':'',x.status)]));
+},
+async vendors(){
+ const v=await api('/vendors');
+ return head('Vendors','Who receives borrower data, what they receive and how risky it is.')+tbl(['Vendor','Data shared','Assessment','Excess data','Risk'],v.map(x=>[esc(x.name),`<span class="mute">${esc(x.dataShared.join(', '))}</span>`,x.daysToExpiry<0?pill('bad','Expired'):x.daysToExpiry<30?pill('warn',x.daysToExpiry+'d left'):pill('ok','Valid'),x.excess.length?pill('warn',x.excess.join(', ')):'—',pill({high:'bad',medium:'warn',low:'ok'}[x.risk],x.risk)]));
+},
+async audit(){
+ const a=await api('/audit');return head('Audit Log','Every decision and data transfer, newest first.')+tbl(['When','Event','Detail'],a.slice(0,80).map(x=>[`<span class="mute">${ago(x.at)}</span>`,esc(x.type),esc(x.detail)]));
+}};
+
+function drawLG(){
+ const g=LG.g;if(!g||!$('#lgmain'))return;const q=LG.q.toLowerCase();
+ const nm=n=>n.name||n.label||n.id,byId=Object.fromEntries(g.nodes.map(n=>[n.id,n]));
+ const E=g.edges.filter(e=>(!LG.lb||e.legalBasis===LG.lb)&&(!q||(nm(byId[e.from]||{id:e.from})+nm(byId[e.to]||{id:e.to})).toLowerCase().includes(q)));
+ const touch=id=>E.filter(e=>e.from===id||e.to===id);
+ if(LG.mode==='table'){$('#lgmain').innerHTML=`<table><tr><th>From</th><th>To</th><th>Basis</th><th>Records</th><th>Consent</th></tr>${E.map(e=>`<tr><td>${esc(nm(byId[e.from]||{id:e.from}))}</td><td>${esc(nm(byId[e.to]||{id:e.to}))}</td><td>${pill(e.legalBasis==='consent'?'acc':'',basis(e.legalBasis))}</td><td>${e.records??'—'}</td><td>${e.covered?pill('ok','Covered'):pill('bad','Gap')}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">No flows match.</td></tr>'}</table>`}
+ else{const C=[['Where data is collected','src:'],['Why data is used','pur:'],['Where data is stored','sys:'],['Who receives it','ven:']],rel=LG.sel?new Set([LG.sel,...touch(LG.sel).flatMap(e=>[e.from,e.to])]):null;
+  $('#lgmain').innerHTML=`<div class="cols">${C.map((c,i)=>`<div class="col"><small>${i+1}. ${c[0]}?</small>${g.nodes.filter(n=>n.id.startsWith(c[1])&&(!q||nm(n).toLowerCase().includes(q))).map(n=>{const t=touch(n.id),bad=t.some(e=>!e.covered);return `<button class="node ${LG.sel===n.id?'on':''} ${rel&&!rel.has(n.id)?'dim':''} ${bad?'bad':''}" data-n="${esc(n.id)}">${esc(nm(n))}<span>${t.length} flows${bad?' · gap':''}</span></button>`}).join('')||'<span class="mute">None</span>'}</div>`).join('')}</div>`}
+ const n=byId[LG.sel];
+ $('#lgside').innerHTML=!n?`<h3>Details</h3><p class="mute">Select a box to see what flows in and out, the legal basis and any gaps.</p>${g.issues.slice(0,6).map(i=>`<div class="rw"><span style="flex:1">${esc(i.title)}</span>${pill(i.level==='danger'?'bad':i.level==='warn'?'warn':'acc',i.level)}</div>`).join('')}`:
+ `<div class="seg" style="margin-bottom:10px">${['Details','Transfers'].map(t=>`<button class="${LG.tab===t?'on':''}" data-t="${t}">${t}${t==='Transfers'?' ('+touch(n.id).length+')':''}</button>`).join('')}</div><h3>${esc(nm(n))}</h3>`+
+ (LG.tab==='Details'?Object.entries(n.facts||{}).slice(0,8).map(([k,v])=>`<div class="rw"><span class="mute" style="flex:1">${esc(k)}</span><span>${esc(Array.isArray(v)?v.join(', '):v)}</span></div>`).join('')||'<p class="mute">No extra details.</p>':
+ touch(n.id).map(e=>`<div class="rw" style="flex-wrap:wrap"><span style="flex:1">${esc(nm(byId[e.from]||{id:e.from}))} → ${esc(nm(byId[e.to]||{id:e.to}))}</span>${pill(e.covered?'ok':'bad',e.covered?'Covered':'Gap')}<span class="mute" style="width:100%">${basis(e.legalBasis)}${e.records!=null?' · '+e.records+' records':''}${e.keptAfterWithdrawal?' · kept: '+esc(e.keptAfterWithdrawal):''}</span></div>`).join('')||'<p class="mute">No transfers.</p>');
+}
+
+async function route(){
+ const r=(location.hash||'#overview').slice(1),v=views[r]?r:'overview';
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===v));
+ try{$('#view').innerHTML=await views[v]();if(v==='dataflows')drawLG()}catch(e){$('#view').innerHTML=`<div class="err">Could not load this page: ${esc(e.message)}. Check that the server is running on this address.</div>`}
+}
+document.addEventListener('click',async e=>{const t=e.target,d=t.dataset||{};
+ try{
+ if(t.id==='lrun'){await api('/lending/demo/run',{});toast('Journey complete. Transfer events recorded.');route()}
+ if(t.id==='lreset'){await api('/lending/demo/reset',{});toast('Demo events reset');route()}
+ if(t.id==='rrun'){await api('/retention/run',{});toast('Deletion complete');route()}
+ if(d.adv){await api('/requests/'+d.adv+'/advance',{});toast('Request updated');route()}
+ if(d.m){LG.mode=d.m;route()}
+ if(d.n){LG.sel=LG.sel===d.n?null:d.n;LG.tab='Details';drawLG()}
+ if(d.t){LG.tab=d.t;drawLG()}
+ }catch(x){toast(x.message)}});
+document.addEventListener('input',e=>{if(e.target.id==='lq'){LG.q=e.target.value;drawLG()}});
+document.addEventListener('change',e=>{if(e.target.id==='lb'){LG.lb=e.target.value;drawLG()}if(e.target.id==='lc'){LG.cid=e.target.value;route()}});
+const J=$('#jump');J.addEventListener('keydown',e=>{if(e.key==='Enter'){const m=NAV.find(n=>n[0]!=='g'&&n[0][0]!=='/'&&n[1].toLowerCase().includes(J.value.toLowerCase()));if(m){location.hash=m[0];J.value='';J.blur()}}});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();J.focus()}});
+window.addEventListener('hashchange',route);route();
+</script></body></html>
