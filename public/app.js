@@ -24,6 +24,7 @@ import { renderWorkflowsPage, bindWorkflowsHandlers } from './pages/WorkflowsPag
 import { renderCustomer360Page, bindCustomer360Handlers } from './pages/Customer360Page.js';
 import { renderJourneySimulatorPage, bindJourneySimulatorHandlers } from './pages/JourneySimulatorPage.js';
 import { renderImportDataPage, bindImportDataHandlers } from './pages/ImportDataPage.js';
+import { renderDigitalLendingPage, bindDigitalLendingHandlers } from './pages/DigitalLendingPage.js';
 import {
   renderHomePage,
   bindHomeHandlers,
@@ -50,6 +51,7 @@ const NAV = [
   ['incidents', 'Issues & Breaches'],
   ['g', 'PRIVACY OPERATIONS'],
   ['customer360', 'Customer 360°'],
+  ['lending', 'Digital Lending', 'New'],
   ['simulator', 'FinTrust Workflow'],
   ['requests', 'Privacy Requests'],
   ['portal', 'Privacy Center', 'Open'],
@@ -78,6 +80,7 @@ const ROUTES = {
   workflows: { render: renderWorkflowsPage, bind: bindWorkflowsHandlers },
   customer360: { render: renderCustomer360Page, bind: bindCustomer360Handlers },
   simulator: { render: renderJourneySimulatorPage, bind: bindJourneySimulatorHandlers },
+  lending: { render: renderDigitalLendingPage, bind: bindDigitalLendingHandlers },
   requests: { render: renderRequestsPage, bind: bindRequestsHandlers },
   records: { render: renderConsentRecordsPage },
   purposes: { render: renderPurposesPage, bind: bindPurposesHandlers },
